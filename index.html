@@ -3,257 +3,400 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Logi Options+ | Sensor Angle Compensation — Lift Vertical Gen 2</title>
+  <title>Logi Options+ Lab | Sensor Angle Compensation — Lift Vertical Gen 2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #090b0f;
-      --bg-grad: radial-gradient(1200px 600px at 15% -10%, rgba(0, 184, 252, 0.10), transparent 60%),
-                 radial-gradient(900px 500px at 90% 110%, rgba(0, 229, 163, 0.08), transparent 60%);
-      --surface: #12151c;
-      --surface-2: #181c26;
-      --surface-3: #1f2532;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.15);
-      --text: #f3f6fb;
-      --muted: #8b95a7;
+      --bg: #07090e;
+      --surface: #0e121a;
+      --surface-elevated: #141925;
+      --surface-hover: #1b2232;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.26);
+      --text: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --muted: #94a3b8;
       --cyan: #00b8fc;
+      --cyan-glow: rgba(0, 184, 252, 0.28);
       --emerald: #00e5a3;
-      --coral: #ff5a5f;
-      --amber: #ffb020;
+      --emerald-glow: rgba(0, 229, 163, 0.26);
+      --coral: #ff5a65;
+      --amber: #f59e0b;
+      --radius-lg: 16px;
+      --radius-md: 11px;
+      --radius-sm: 8px;
+      --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', Consolas, monospace;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
       background-color: var(--bg);
-      background-image: var(--bg-grad);
+      background-image:
+        radial-gradient(900px 520px at 10% -8%, rgba(0, 184, 252, 0.12), transparent 60%),
+        radial-gradient(850px 500px at 92% 108%, rgba(0, 229, 163, 0.09), transparent 60%),
+        linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
       color: var(--text);
       min-height: 100vh;
-      padding: 20px 24px 28px;
+      padding: 20px clamp(14px, 2.5vw, 28px) 32px;
       display: flex;
-      flex-direction: column;
-      align-items: center;
+      justify-content: center;
       -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
     }
 
-    .app {
+    .shell {
       width: 100%;
-      max-width: 1280px;
+      max-width: 1340px;
       display: flex;
       flex-direction: column;
       gap: 16px;
+      animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
-    /* Top Bar */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Accessible Focus Ring */
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+
+    /* SVG Icon helper */
+    .ico {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ================= HEADER ================= */
     .topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 14px;
       padding: 14px 20px;
-      background: rgba(18, 21, 28, 0.85);
-      backdrop-filter: blur(12px);
+      background: rgba(14, 18, 26, 0.88);
+      backdrop-filter: blur(14px);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: var(--radius-lg);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
     }
-    .brand { display: flex; align-items: center; gap: 14px; }
-    .logi-mark {
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: -0.5px;
-      color: #fff;
+
+    .brand { display: flex; align-items: center; gap: 16px; }
+    .brand-logo {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 21px;
+      letter-spacing: -0.6px;
+      color: #fff;
     }
-    .logi-mark .plus {
-      color: var(--cyan);
+    .brand-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
       font-weight: 700;
-      font-size: 13px;
-      background: rgba(0, 184, 252, 0.14);
+      letter-spacing: 0.6px;
+      color: var(--cyan);
+      background: rgba(0, 184, 252, 0.12);
       border: 1px solid rgba(0, 184, 252, 0.35);
-      padding: 2px 7px;
+      padding: 3px 8px;
       border-radius: 6px;
-      letter-spacing: 0.3px;
     }
-    .divider-v { width: 1px; height: 28px; background: var(--border-strong); }
-    .title-block h1 { font-size: 15px; font-weight: 600; color: var(--text); }
-    .title-block p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .v-sep { width: 1px; height: 30px; background: var(--border-strong); }
+    .head-text h1 { font-size: 16px; font-weight: 700; color: var(--text); letter-spacing: -0.2px; }
+    .head-text p { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
 
-    .status-pills { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .pill {
+    .status-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .chip {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 6px 12px;
+      gap: 8px;
+      padding: 7px 13px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
-      background: var(--surface-2);
+      background: var(--surface-elevated);
       border: 1px solid var(--border);
-      color: var(--muted);
+      color: var(--text-secondary);
+      white-space: nowrap;
     }
-    .pill .led {
-      width: 8px; height: 8px; border-radius: 50%;
+    .chip .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
       background: var(--emerald);
-      box-shadow: 0 0 8px var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
     }
-    .pill.state-calibrating {
+    .chip.is-calibrating {
       color: var(--cyan);
-      border-color: rgba(0, 184, 252, 0.4);
+      border-color: rgba(0, 184, 252, 0.45);
       background: rgba(0, 184, 252, 0.12);
     }
-    .pill.state-calibrating .led { background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
-    .pill.state-locked {
+    .chip.is-calibrating .pulse-dot {
+      background: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan);
+      animation: blink 0.9s infinite;
+    }
+    .chip.is-locked {
       color: var(--emerald);
-      border-color: rgba(0, 229, 163, 0.4);
-      background: rgba(0, 229, 163, 0.12);
+      border-color: rgba(0, 229, 163, 0.45);
+      background: rgba(0, 229, 163, 0.11);
     }
-    .pill.state-raw {
+    .chip.is-raw {
       color: var(--coral);
-      border-color: rgba(255, 90, 95, 0.4);
-      background: rgba(255, 90, 95, 0.12);
+      border-color: rgba(255, 90, 101, 0.45);
+      background: rgba(255, 90, 101, 0.11);
     }
-    .pill.state-raw .led { background: var(--coral); box-shadow: 0 0 8px var(--coral); }
+    .chip.is-raw .pulse-dot { background: var(--coral); box-shadow: 0 0 10px var(--coral); }
 
-    /* Control Strip */
-    .control-bar {
+    @keyframes blink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    /* ================= 3-STEP PIPELINE BAR ================= */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 720px) { .stepper { grid-template-columns: 1fr; } }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 15px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      transition: border-color 0.25s, background 0.25s;
+    }
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--surface-elevated);
+      color: var(--muted);
+      border: 1px solid var(--border-strong);
+      flex-shrink: 0;
+    }
+    .step-body strong { display: block; font-size: 13px; color: var(--text-secondary); }
+    .step-body span { font-size: 11.5px; color: var(--muted); }
+    .step.active {
+      border-color: rgba(0, 184, 252, 0.55);
+      background: linear-gradient(135deg, rgba(0, 184, 252, 0.10), rgba(14, 18, 26, 0.95));
+    }
+    .step.active .step-num {
+      background: var(--cyan);
+      color: #04131c;
+      border-color: var(--cyan);
+      box-shadow: 0 0 14px var(--cyan-glow);
+    }
+    .step.active .step-body strong { color: #fff; }
+    .step.done {
+      border-color: rgba(0, 229, 163, 0.42);
+      background: linear-gradient(135deg, rgba(0, 229, 163, 0.08), rgba(14, 18, 26, 0.95));
+    }
+    .step.done .step-num {
+      background: rgba(0, 229, 163, 0.2);
+      color: var(--emerald);
+      border-color: rgba(0, 229, 163, 0.5);
+    }
+
+    /* ================= CONTROLS BAR ================= */
+    .controls-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
-      padding: 12px 18px;
+      padding: 12px 16px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: var(--radius-lg);
     }
-    .btn-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .ctrl-cluster { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
     button {
+      font-family: var(--font-sans);
       border: none;
-      border-radius: 9px;
-      padding: 9px 15px;
+      border-radius: 10px;
+      min-height: 44px;
+      padding: 0 16px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      transition: all 0.16s ease;
+      gap: 8px;
+      transition: transform 0.14s ease, background 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
     }
     button:active { transform: scale(0.98); }
+
     .btn-primary {
-      background: linear-gradient(135deg, #00b8fc, #0095d9);
-      color: #04131c;
-      box-shadow: 0 4px 16px rgba(0, 184, 252, 0.25);
+      background: linear-gradient(135deg, #00c2ff, #0092d6);
+      color: #03131c;
+      box-shadow: 0 6px 20px rgba(0, 184, 252, 0.28);
     }
-    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-primary:hover { box-shadow: 0 8px 24px rgba(0, 184, 252, 0.42); filter: brightness(1.06); }
+
     .btn-emerald {
-      background: linear-gradient(135deg, #00e5a3, #00c48a);
-      color: #031a12;
-      box-shadow: 0 4px 16px rgba(0, 229, 163, 0.22);
+      background: linear-gradient(135deg, #00e5a3, #00be88);
+      color: #031c14;
+      box-shadow: 0 6px 20px rgba(0, 229, 163, 0.22);
     }
-    .btn-emerald:hover { filter: brightness(1.08); }
-    .btn-ghost {
-      background: var(--surface-2);
+    .btn-emerald:hover { box-shadow: 0 8px 24px rgba(0, 229, 163, 0.36); filter: brightness(1.06); }
+
+    .btn-secondary {
+      background: var(--surface-elevated);
       color: var(--text);
       border: 1px solid var(--border-strong);
     }
-    .btn-ghost:hover { background: var(--surface-3); }
+    .btn-secondary:hover { background: var(--surface-hover); border-color: rgba(255,255,255,0.28); }
+
     .btn-preset {
-      padding: 6px 10px;
+      min-height: 36px;
+      padding: 0 11px;
+      font-family: var(--font-mono);
       font-size: 12px;
-      background: var(--surface-2);
-      color: var(--muted);
+      background: var(--surface-elevated);
+      color: var(--text-secondary);
       border: 1px solid var(--border);
-      border-radius: 7px;
+      border-radius: 8px;
     }
-    .btn-preset.active, .btn-preset:hover {
-      color: var(--text);
+    .btn-preset:hover { border-color: var(--cyan); color: #fff; }
+    .btn-preset.active {
+      background: rgba(0, 184, 252, 0.16);
       border-color: var(--cyan);
-      background: rgba(0, 184, 252, 0.14);
+      color: var(--cyan);
     }
 
-    .angle-control {
+    .slider-box {
       display: flex;
       align-items: center;
       gap: 10px;
-      background: var(--surface-2);
-      padding: 7px 12px;
+      background: var(--surface-elevated);
+      padding: 6px 14px;
+      min-height: 44px;
       border-radius: 10px;
       border: 1px solid var(--border);
     }
-    .angle-control label { font-size: 12px; color: var(--muted); white-space: nowrap; }
-    .angle-control input[type="range"] {
-      width: 130px;
+    .slider-box label { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .slider-box input[type="range"] {
+      width: 125px;
       accent-color: var(--cyan);
       cursor: pointer;
     }
-    .angle-val {
-      font-family: 'Consolas', 'JetBrains Mono', monospace;
+    .slider-readout {
+      font-family: var(--font-mono);
       font-size: 14px;
       font-weight: 700;
       color: var(--amber);
-      min-width: 52px;
+      min-width: 54px;
       text-align: right;
       font-variant-numeric: tabular-nums;
     }
 
-    /* Main 2-Column Workspace */
+    /* ================= MAIN WORKSPACE ================= */
     .workspace {
       display: grid;
-      grid-template-columns: 1.05fr 1.15fr;
+      grid-template-columns: 1.04fr 1.16fr;
       gap: 16px;
     }
-    @media (max-width: 980px) {
-      .workspace { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 1000px) { .workspace { grid-template-columns: 1fr; } }
 
-    .panel {
+    .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: var(--radius-lg);
       padding: 16px 18px;
       display: flex;
       flex-direction: column;
       gap: 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
     }
-    .panel-head {
+    .card-header {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       gap: 10px;
+      flex-wrap: wrap;
     }
-    .panel-title { font-size: 14px; font-weight: 700; letter-spacing: 0.1px; }
-    .panel-sub { font-size: 11.5px; color: var(--muted); }
+    .card-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
-    .stage-wrap {
+    /* HUD Stage Container with Precision Corner Reticles */
+    .hud-stage {
       position: relative;
-      background: #0a0c11;
-      border: 1px solid var(--border);
+      background: #070a0f;
+      border: 1px solid var(--border-strong);
       border-radius: 12px;
       overflow: hidden;
     }
+    .hud-stage::before, .hud-stage::after {
+      content: "";
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      pointer-events: none;
+      z-index: 3;
+      border-color: rgba(0, 184, 252, 0.55);
+      border-style: solid;
+    }
+    .hud-stage::before { top: 8px; left: 8px; border-width: 2px 0 0 2px; border-radius: 3px 0 0 0; }
+    .hud-stage::after  { bottom: 8px; right: 8px; border-width: 0 2px 2px 0; border-radius: 0 0 3px 0; }
     canvas { display: block; width: 100%; height: auto; }
 
-    .legend {
+    .legend-row {
       display: flex;
       flex-wrap: wrap;
       gap: 14px;
-      font-size: 11.5px;
-      color: var(--muted);
-      padding: 2px 2px 0;
+      font-size: 12px;
+      color: var(--text-secondary);
     }
-    .leg-item { display: inline-flex; align-items: center; gap: 6px; }
-    .swatch { width: 12px; height: 3px; border-radius: 2px; }
-    .swatch.dashed { background: repeating-linear-gradient(90deg, var(--coral) 0 4px, transparent 4px 7px); }
+    .legend-item { display: inline-flex; align-items: center; gap: 7px; }
+    .line-swatch { width: 16px; height: 3px; border-radius: 2px; }
+    .line-swatch.dashed {
+      background: repeating-linear-gradient(90deg, var(--coral) 0 4px, transparent 4px 7px);
+    }
 
-    /* Rotation Matrix HUD */
-    .matrix-card {
-      background: var(--surface-2);
+    /* Live Rotation Matrix Block */
+    .matrix-panel {
+      background: var(--surface-elevated);
       border: 1px solid var(--border);
-      border-radius: 11px;
+      border-radius: var(--radius-md);
       padding: 12px 14px;
       display: flex;
       justify-content: space-between;
@@ -261,60 +404,80 @@
       gap: 14px;
       flex-wrap: wrap;
     }
-    .matrix-formula {
+    .matrix-eq {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-family: 'Consolas', 'JetBrains Mono', monospace;
+      font-family: var(--font-mono);
       font-size: 12.5px;
       font-variant-numeric: tabular-nums;
     }
-    .mat-bracket {
+    .m-box {
       display: grid;
       grid-template-columns: auto auto;
       gap: 4px 12px;
-      padding: 5px 10px;
+      padding: 6px 11px;
       border-left: 2px solid var(--cyan);
       border-right: 2px solid var(--cyan);
-      border-radius: 4px;
-      background: rgba(0, 184, 252, 0.05);
+      border-radius: 5px;
+      background: rgba(0, 184, 252, 0.07);
       text-align: right;
+      color: #e2e8f0;
     }
-    .vec-bracket {
+    .v-box {
       display: grid;
-      grid-template-columns: auto;
       gap: 4px;
-      padding: 5px 9px;
-      border-left: 2px solid var(--border-strong);
-      border-right: 2px solid var(--border-strong);
-      border-radius: 4px;
+      padding: 6px 10px;
+      border-radius: 5px;
       text-align: right;
+      font-weight: 600;
     }
-    .vec-bracket.out { border-color: var(--emerald); color: var(--emerald); background: rgba(0,229,163,0.06); }
-    .vec-bracket.in { border-color: var(--coral); color: var(--coral); background: rgba(255,90,95,0.06); }
-    .mat-note { font-size: 11.5px; color: var(--muted); max-width: 240px; line-height: 1.45; }
+    .v-box.out {
+      border-left: 2px solid var(--emerald);
+      border-right: 2px solid var(--emerald);
+      background: rgba(0, 229, 163, 0.08);
+      color: var(--emerald);
+    }
+    .v-box.in {
+      border-left: 2px solid var(--coral);
+      border-right: 2px solid var(--coral);
+      background: rgba(255, 90, 101, 0.08);
+      color: var(--coral);
+    }
+    .matrix-caption {
+      font-size: 12px;
+      color: var(--muted);
+      max-width: 245px;
+      line-height: 1.45;
+    }
 
-    /* Toggle switch for Gen 1 vs Gen 2 */
-    .toggle-pill {
+    /* Segmented Toggle */
+    .seg-toggle {
       display: inline-flex;
-      background: var(--surface-2);
+      background: var(--surface-elevated);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 9px;
       padding: 3px;
       gap: 3px;
     }
-    .toggle-pill button {
-      padding: 5px 10px;
-      font-size: 11.5px;
-      border-radius: 6px;
+    .seg-toggle button {
+      min-height: 34px;
+      padding: 0 12px;
+      font-size: 12px;
+      border-radius: 7px;
       background: transparent;
       color: var(--muted);
     }
-    .toggle-pill button.active-raw { background: rgba(255, 90, 95, 0.2); color: var(--coral); }
-    .toggle-pill button.active-comp { background: rgba(0, 229, 163, 0.2); color: var(--emerald); }
+    .seg-toggle button.is-comp {
+      background: rgba(0, 229, 163, 0.16);
+      color: var(--emerald);
+    }
+    .seg-toggle button.is-raw {
+      background: rgba(255, 90, 101, 0.18);
+      color: var(--coral);
+    }
 
-    /* Calibration Overlay HUD inside Right Canvas */
-    .pad-hint {
+    .pad-footer {
       position: absolute;
       bottom: 10px;
       left: 12px;
@@ -322,202 +485,261 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       pointer-events: none;
-      font-size: 11.5px;
-      color: rgba(241, 245, 249, 0.72);
-      background: rgba(10, 12, 17, 0.72);
-      backdrop-filter: blur(6px);
-      padding: 6px 11px;
-      border-radius: 8px;
-      border: 1px solid rgba(255,255,255,0.08);
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: rgba(9, 12, 18, 0.82);
+      backdrop-filter: blur(8px);
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.16);
     }
 
-    /* Bottom KPI Strip */
+    /* ================= BOTTOM KPI STRIP ================= */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 12px;
     }
-    @media (max-width: 820px) {
-      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    .kpi {
+    @media (max-width: 860px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 480px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+    .kpi-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 13px 16px;
+      border-radius: 14px;
+      padding: 14px 16px;
       display: flex;
       flex-direction: column;
       gap: 4px;
+      position: relative;
+      overflow: hidden;
     }
-    .kpi-label { font-size: 11.5px; color: var(--muted); }
-    .kpi-value {
-      font-family: 'Consolas', 'JetBrains Mono', monospace;
-      font-size: 21px;
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--kpi-accent, var(--cyan));
+      opacity: 0.75;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-size: 24px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
-      letter-spacing: -0.3px;
+      letter-spacing: -0.5px;
+      margin-top: 2px;
     }
-    .kpi-sub { font-size: 11px; color: var(--muted); }
-    .c-amber { color: var(--amber); }
-    .c-coral { color: var(--coral); }
-    .c-emerald { color: var(--emerald); }
-    .c-cyan { color: var(--cyan); }
+    .kpi-meta { font-size: 11.5px; color: var(--muted); }
+    .t-amber { color: var(--amber); }
+    .t-cyan { color: var(--cyan); }
+    .t-coral { color: var(--coral); }
+    .t-emerald { color: var(--emerald); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
   </style>
 </head>
 <body>
-  <div class="app">
-    <!-- HEADER -->
+  <div class="shell">
+    <!-- TOP BAR -->
     <header class="topbar">
       <div class="brand">
-        <div class="logi-mark">logi <span class="plus">OPTIONS+</span></div>
-        <div class="divider-v"></div>
-        <div class="title-block">
+        <div class="brand-logo">logi <span class="brand-tag">OPTIONS+ LAB</span></div>
+        <div class="v-sep" aria-hidden="true"></div>
+        <div class="head-text">
           <h1>Thuật toán Bù góc Cảm biến Quang học (Sensor Angle Compensation)</h1>
-          <p>Logitech Lift Vertical Gen 2 · Tư thế bắt tay 57° · Hiệu chuẩn tự động 5 giây theo cổ tay cá nhân</p>
+          <p>Logitech Lift Vertical Gen 2 · Công thái học 57° · Hiệu chuẩn nhanh 5 giây theo cổ tay cá nhân</p>
         </div>
       </div>
-      <div class="status-pills">
-        <div class="pill"><span class="led"></span>Logi Bolt · 4000 DPI</div>
-        <div id="statePill" class="pill state-locked"><span class="led"></span><span id="stateText">Đã bù góc +8.0°</span></div>
+
+      <div class="status-group" aria-live="polite">
+        <div class="chip">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg>
+          Logi Bolt · 4000 DPI
+        </div>
+        <div id="stateChip" class="chip is-locked">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span id="stateText">Đã khóa bù góc +8.0°</span>
+        </div>
       </div>
     </header>
 
+    <!-- 3-STAGE CALIBRATION PIPELINE STEPPER -->
+    <section class="stepper" aria-label="Quy trình hiệu chuẩn 3 bước">
+      <div id="step1" class="step done">
+        <div class="step-num">01</div>
+        <div class="step-body">
+          <strong>Lia ngang tự nhiên (5 giây)</strong>
+          <span>Thu thập mẫu quỹ đạo cổ tay thực tế</span>
+        </div>
+      </div>
+      <div id="step2" class="step done">
+        <div class="step-num">02</div>
+        <div class="step-body">
+          <strong>Hồi quy tuyến tính PCA</strong>
+          <span>Tính chính xác góc lệch cá nhân θ</span>
+        </div>
+      </div>
+      <div id="step3" class="step done">
+        <div class="step-num">03</div>
+        <div class="step-body">
+          <strong>Xoay hệ trục mắt đọc R(θ)</strong>
+          <span>Khóa bù thời gian thực — triệt tiêu trôi chéo</span>
+        </div>
+      </div>
+    </section>
+
     <!-- CONTROLS -->
-    <section class="control-bar">
-      <div class="btn-group">
-        <button id="btnAutoDemo" class="btn-primary">▶ Chạy Demo Hiệu chuẩn 5 giây</button>
-        <button id="btnManualCal" class="btn-emerald">✋ Tự lia chuột hiệu chuẩn (5s)</button>
-        <button id="btnReset" class="btn-ghost">↺ Đặt lại</button>
+    <section class="controls-bar" aria-label="Bảng điều khiển mô phỏng">
+      <div class="ctrl-cluster">
+        <button id="btnAutoDemo" class="btn-primary" type="button">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          Chạy Demo Hiệu chuẩn 5 giây
+        </button>
+        <button id="btnManualCal" class="btn-emerald" type="button">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+          Tự lia chuột hiệu chuẩn (5s)
+        </button>
+        <button id="btnReset" class="btn-secondary" type="button" aria-label="Đặt lại mặc định 8 độ">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          Đặt lại
+        </button>
       </div>
 
-      <div class="btn-group">
-        <span style="font-size:12px;color:var(--muted);">Góc lệch cổ tay:</span>
-        <button class="btn-preset" data-angle="5">+5°</button>
-        <button class="btn-preset active" data-angle="8">+8° (Chuẩn)</button>
-        <button class="btn-preset" data-angle="12">+12°</button>
-        <button class="btn-preset" data-angle="-9">-9°</button>
-        <div class="angle-control">
+      <div class="ctrl-cluster">
+        <span style="font-size:12px;color:var(--muted);font-weight:500;">Góc cổ tay:</span>
+        <button class="btn-preset" data-angle="5" type="button">+5°</button>
+        <button class="btn-preset active" data-angle="8" type="button">+8°</button>
+        <button class="btn-preset" data-angle="12" type="button">+12°</button>
+        <button class="btn-preset" data-angle="-9" type="button">-9°</button>
+        <div class="slider-box">
           <label for="angleSlider">Tùy chỉnh</label>
-          <input id="angleSlider" type="range" min="-15" max="15" step="0.5" value="8" />
-          <span id="angleVal" class="angle-val">+8.0°</span>
+          <input id="angleSlider" type="range" min="-15" max="15" step="0.5" value="8" aria-label="Điều chỉnh góc lệch cổ tay từ âm 15 đến dương 15 độ" />
+          <span id="angleVal" class="slider-readout">+8.0°</span>
         </div>
       </div>
     </section>
 
     <!-- MAIN 2-COLUMN WORKSPACE -->
     <main class="workspace">
-      <!-- LEFT: MOUSE & OPTICAL SENSOR COORDINATE FRAME -->
-      <section class="panel">
-        <div class="panel-head">
+      <!-- LEFT: TOP-DOWN OPTICAL SENSOR RIG -->
+      <section class="card">
+        <div class="card-header">
           <div>
-            <div class="panel-title">1. Hệ trục tọa độ Mắt đọc Quang học (Góc nhìn từ trên xuống)</div>
-            <div class="panel-sub">Mô phỏng xoay ma trận tọa độ mắt đọc khớp hoàn toàn với quỹ đạo lia cổ tay</div>
+            <div class="card-title">
+              <svg class="ico" style="color:var(--cyan)" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="3" y1="12" x2="21" y2="12"/></svg>
+              Hệ trục Tọa độ Mắt đọc Quang học (Nhìn từ trên xuống)
+            </div>
+            <div class="card-sub">Quan sát ma trận mắt đọc Gen 2 tự xoay bù khớp hoàn toàn với hướng lia tự nhiên của cổ tay</div>
           </div>
         </div>
 
-        <div class="stage-wrap">
-          <canvas id="mouseCanvas" width="580" height="400"></canvas>
+        <div class="hud-stage">
+          <canvas id="mouseCanvas" width="600" height="410" role="img" aria-label="Mô phỏng hệ trục cảm biến quang học chuột Logitech Lift Vertical Gen 2"></canvas>
         </div>
 
-        <div class="legend">
-          <span class="leg-item"><span class="swatch dashed"></span>Trục cảm biến gốc Gen 1 (X<sub>raw</sub>, Y<sub>raw</sub>)</span>
-          <span class="leg-item"><span class="swatch" style="background:var(--amber)"></span>Hướng lia ngang tự nhiên của cổ tay</span>
-          <span class="leg-item"><span class="swatch" style="background:var(--emerald)"></span>Hệ trục mắt đọc Gen 2 đã xoay bù (X', Y')</span>
+        <div class="legend-row">
+          <span class="legend-item"><span class="line-swatch dashed"></span>Trục cảm biến gốc Gen 1 (X<sub>raw</sub>, Y<sub>raw</sub>)</span>
+          <span class="legend-item"><span class="line-swatch" style="background:var(--amber)"></span>Hướng lia cổ tay tự nhiên</span>
+          <span class="legend-item"><span class="line-swatch" style="background:var(--emerald)"></span>Hệ trục Gen 2 đã xoay bù (X', Y')</span>
         </div>
 
         <!-- LIVE 2D ROTATION MATRIX -->
-        <div class="matrix-card">
-          <div class="matrix-formula">
-            <div class="vec-bracket out">
+        <div class="matrix-panel">
+          <div class="matrix-eq" aria-label="Ma trận xoay tọa độ hai chiều thời gian thực">
+            <div class="v-box out">
               <span id="outDx">+1.00</span>
               <span id="outDy">0.00</span>
             </div>
-            <span>=</span>
-            <div class="mat-bracket">
+            <span style="color:var(--muted)">=</span>
+            <div class="m-box">
               <span id="mCos1">0.990</span><span id="mSin1">0.139</span>
               <span id="mSin2">-0.139</span><span id="mCos2">0.990</span>
             </div>
-            <div class="vec-bracket in">
+            <div class="v-box in">
               <span id="inDx">+0.99</span>
               <span id="inDy">+0.14</span>
             </div>
           </div>
-          <div class="mat-note">
-            <strong>Ma trận xoay R(θ):</strong> Mỗi xung quang học (Δx, Δy) được xoay ngược góc <strong id="matTheta" style="color:var(--cyan)">-8.0°</strong> theo thời gian thực ngay trong firmware/Logi Options+.
+          <div class="matrix-caption">
+            <strong>Biến đổi tọa độ R(θ):</strong> Xung quang học thô (Δx, Δy) được nhân ma trận xoay ngược góc <strong id="matTheta" style="color:var(--cyan);font-family:var(--font-mono)">-8.0°</strong> theo thời gian thực.
           </div>
         </div>
       </section>
 
-      <!-- RIGHT: CALIBRATION & A/B CURSOR TRACKING PAD -->
-      <section class="panel">
-        <div class="panel-head">
+      <!-- RIGHT: INTERACTIVE CALIBRATION & A/B CURSOR PAD -->
+      <section class="card">
+        <div class="card-header">
           <div>
-            <div class="panel-title">2. So sánh Quỹ đạo Con trỏ &amp; Vùng Hiệu chuẩn 5 giây</div>
-            <div class="panel-sub">Kéo chuột qua lại trực tiếp trên vùng này để kiểm chứng độ thẳng hàng Gen 1 vs. Gen 2</div>
+            <div class="card-title">
+              <svg class="ico" style="color:var(--emerald)" viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              Kiểm chứng Quỹ đạo Con trỏ (Gen 1 vs. Gen 2)
+            </div>
+            <div class="card-sub">Kéo chuột qua lại trực tiếp trên bảng để so sánh độ trôi chéo trước và sau bù góc</div>
           </div>
-          <div class="toggle-pill">
-            <button id="tabCompare" class="active-comp">So sánh A/B</button>
-            <button id="tabRawOnly">Chỉ Gen 1 (Lệch)</button>
+          <div class="seg-toggle" role="tablist" aria-label="Chế độ hiển thị quỹ đạo">
+            <button id="tabCompare" class="is-comp" type="button" role="tab" aria-selected="true">So sánh A/B</button>
+            <button id="tabRawOnly" type="button" role="tab" aria-selected="false">Chỉ Gen 1 (Lệch)</button>
           </div>
         </div>
 
-        <div class="stage-wrap" style="cursor: crosshair;">
-          <canvas id="padCanvas" width="640" height="476"></canvas>
-          <div class="pad-hint">
-            <span id="padHintLeft">💡 Giữ chuột &amp; lia ngang trên vùng này — hoặc bấm <strong>Chạy Demo 5 giây</strong></span>
-            <span id="padHintRight" style="color:var(--emerald);font-weight:600;">R² = 0.998 · Khớp trục 100%</span>
+        <div class="hud-stage" style="cursor: crosshair;">
+          <canvas id="padCanvas" width="660" height="486" role="img" aria-label="Bảng tương tác so sánh quỹ đạo con trỏ trước và sau bù góc"></canvas>
+          <div class="pad-footer">
+            <span id="padHintLeft">Giữ chuột và kéo ngang để kiểm thử — hoặc nhấn <strong>Chạy Demo Hiệu chuẩn 5 giây</strong></span>
+            <span id="padHintRight" style="color:var(--emerald);font-family:var(--font-mono);font-weight:600;">R² = 0.998 · LOCKED</span>
           </div>
         </div>
       </section>
     </main>
 
-    <!-- BOTTOM KPI METRICS -->
-    <section class="kpi-grid">
-      <div class="kpi">
-        <span class="kpi-label">Góc lệch cổ tay đo được (θ)</span>
-        <span id="kpiAngle" class="kpi-value c-amber">+8.0°</span>
-        <span class="kpi-sub">Phân tích hồi quy tuyến tính (PCA)</span>
+    <!-- BOTTOM KPI TELEMETRY STRIP -->
+    <section class="kpi-grid" aria-label="Thông số hiệu chuẩn công thái học">
+      <div class="kpi-card" style="--kpi-accent: var(--amber)">
+        <span class="kpi-label">Góc lệch cổ tay cá nhân (θ)</span>
+        <span id="kpiAngle" class="kpi-val t-amber">+8.0°</span>
+        <span class="kpi-meta">Đo bằng hồi quy trục chính PCA</span>
       </div>
-      <div class="kpi">
+      <div class="kpi-card" style="--kpi-accent: var(--cyan)">
         <span class="kpi-label">Góc xoay bù mắt đọc Gen 2</span>
-        <span id="kpiComp" class="kpi-value c-cyan">-8.0°</span>
-        <span class="kpi-sub">Tự động xoay hệ trục tọa độ quang học</span>
+        <span id="kpiComp" class="kpi-val t-cyan">-8.0°</span>
+        <span class="kpi-meta">Tự động đồng bộ hệ trục cảm biến</span>
       </div>
-      <div class="kpi">
-        <span class="kpi-label">Độ lệch dọc sau 400 px (Gen 1)</span>
-        <span id="kpiDriftRaw" class="kpi-value c-coral">56.2 px</span>
-        <span class="kpi-sub">Con trỏ trôi chéo khỏi hàng Excel/timeline</span>
+      <div class="kpi-card" style="--kpi-accent: var(--coral)">
+        <span class="kpi-label">Trôi dọc sau 400 px (Gen 1)</span>
+        <span id="kpiDriftRaw" class="kpi-val t-coral">56.2 px</span>
+        <span class="kpi-meta">Lệch khỏi hàng bảng tính / timeline</span>
       </div>
-      <div class="kpi">
-        <span class="kpi-label">Độ lệch dọc sau 400 px (Gen 2)</span>
-        <span id="kpiDriftComp" class="kpi-value c-emerald">0.0 px</span>
-        <span class="kpi-sub">Giảm 100% sai số trôi chéo cổ tay</span>
+      <div class="kpi-card" style="--kpi-accent: var(--emerald)">
+        <span class="kpi-label">Trôi dọc sau 400 px (Gen 2)</span>
+        <span id="kpiDriftComp" class="kpi-val t-emerald">0.0 px</span>
+        <span class="kpi-meta">Triệt tiêu 100% sai số chéo cổ tay</span>
       </div>
     </section>
   </div>
 
   <script>
-    // =========================================================================
-    // STATE & MATH
-    // =========================================================================
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     const state = {
-      wristAngleDeg: 8.0,      // True personal wrist pronation offset (deg)
-      appliedCompDeg: 8.0,     // Currently applied sensor rotation compensation (deg)
-      targetCompDeg: 8.0,      // Target compensation angle for smooth animation
-      mode: 'ready',           // 'ready' | 'auto_demo' | 'manual_cal'
-      compareMode: 'ab',       // 'ab' | 'raw'
+      wristAngleDeg: 8.0,
+      appliedCompDeg: 8.0,
+      targetCompDeg: 8.0,
+      mode: 'ready',        // 'ready' | 'auto_demo' | 'manual_cal'
+      compareMode: 'ab',    // 'ab' | 'raw'
       demoStartTime: 0,
-      calSamples: [],          // [{dx, dy}] for PCA regression
-      rawTrack: [],            // [{x, y}] on pad
-      compTrack: [],           // [{x, y}] on pad
-      cursorPhase: 0,          // Animated swipe phase
+      calSamples: [],
+      rawTrack: [],
+      compTrack: [],
       isDragging: false,
       lastDrag: null,
-      liveInVec: { x: 0.99, y: 0.14 },
-      liveOutVec: { x: 1.00, y: 0.00 },
-      calProgress: 0,          // 0..1 during 5s calibration
-      calLockFlash: 0          // 0..1 visual lock pulse
+      calProgress: 0,
+      calLockFlash: 0
     };
 
     const mouseCanvas = document.getElementById('mouseCanvas');
@@ -525,11 +747,9 @@
     const padCanvas = document.getElementById('padCanvas');
     const pCtx = padCanvas.getContext('2d');
 
-    // HiDPI scaling
     function setupHiDPI(canvas, ctx) {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = canvas.width;
-      const h = canvas.height;
+      const w = canvas.width, h = canvas.height;
       canvas.width = w * dpr;
       canvas.height = h * dpr;
       canvas.style.aspectRatio = `${w} / ${h}`;
@@ -549,7 +769,6 @@
       return { x: x * c + y * s, y: -x * s + y * c };
     }
 
-    // Principal Component Analysis (2D covariance eigenvector) for natural swipe axis
     function estimateAnglePCA(samples) {
       if (samples.length < 6) return state.wristAngleDeg;
       let sxx = 0, syy = 0, sxy = 0;
@@ -558,22 +777,27 @@
         syy += p.dy * p.dy;
         sxy += p.dx * p.dy;
       }
-      const thetaRad = 0.5 * Math.atan2(2 * sxy, sxx - syy);
-      let deg = rad2deg(thetaRad);
+      let deg = rad2deg(0.5 * Math.atan2(2 * sxy, sxx - syy));
       if (deg > 45) deg -= 90;
       if (deg < -45) deg += 90;
       return Math.max(-18, Math.min(18, deg));
     }
 
-    // =========================================================================
-    // UI BINDINGS
-    // =========================================================================
+    // DOM elements
     const slider = document.getElementById('angleSlider');
     const angleVal = document.getElementById('angleVal');
-    const statePill = document.getElementById('statePill');
+    const stateChip = document.getElementById('stateChip');
     const stateText = document.getElementById('stateText');
     const padHintLeft = document.getElementById('padHintLeft');
     const padHintRight = document.getElementById('padHintRight');
+    const steps = [document.getElementById('step1'), document.getElementById('step2'), document.getElementById('step3')];
+
+    function setStepperState(s1, s2, s3) {
+      const vals = [s1, s2, s3];
+      steps.forEach((el, idx) => {
+        el.className = 'step' + (vals[idx] ? ' ' + vals[idx] : '');
+      });
+    }
 
     function setWristAngle(deg, applyImmediately = true) {
       state.wristAngleDeg = deg;
@@ -583,9 +807,10 @@
         b.classList.toggle('active', parseFloat(b.dataset.angle) === deg);
       });
       if (applyImmediately) {
-        state.targetCompDeg = deg;
-        state.appliedCompDeg = deg;
+        state.targetCompDeg = state.compareMode === 'raw' ? 0 : deg;
+        state.appliedCompDeg = state.targetCompDeg;
         state.mode = 'ready';
+        setStepperState('done', 'done', state.compareMode === 'raw' ? '' : 'done');
         buildSampleTracks();
       }
       updateReadouts();
@@ -603,7 +828,6 @@
       document.getElementById('mCos2').textContent = c.toFixed(3);
       document.getElementById('matTheta').textContent = `${fmtSign(-comp, 1)}°`;
 
-      // Unit swipe along user's natural horizontal trajectory (angle = th in raw sensor frame)
       const inX = Math.cos(deg2rad(th));
       const inY = Math.sin(deg2rad(th));
       const out = rotate2D(inX, inY, comp);
@@ -612,27 +836,24 @@
       document.getElementById('outDx').textContent = fmtSign(out.x, 2);
       document.getElementById('outDy').textContent = fmtSign(out.y, 2);
 
-      // KPIs
       const driftRaw = Math.abs(400 * Math.tan(deg2rad(th)));
-      const residualDeg = th - comp;
-      const driftComp = Math.abs(400 * Math.tan(deg2rad(residualDeg)));
-
+      const driftComp = Math.abs(400 * Math.tan(deg2rad(th - comp)));
       document.getElementById('kpiAngle').textContent = `${fmtSign(th, 1)}°`;
       document.getElementById('kpiComp').textContent = `${fmtSign(-comp, 1)}°`;
       document.getElementById('kpiDriftRaw').textContent = `${driftRaw.toFixed(1)} px`;
       document.getElementById('kpiDriftComp').textContent = `${driftComp.toFixed(1)} px`;
 
       if (state.mode === 'auto_demo' || state.mode === 'manual_cal') {
-        statePill.className = 'pill state-calibrating';
+        stateChip.className = 'chip is-calibrating';
         const rem = Math.max(0, 5.0 * (1 - state.calProgress));
         stateText.textContent = state.calProgress < 1
-          ? `Đang hiệu chuẩn (${rem.toFixed(1)}s)...`
-          : `Đang xoay hệ trục cảm biến...`;
-      } else if (state.compareMode === 'raw' || Math.abs(comp) < 0.05 && Math.abs(th) > 0.5) {
-        statePill.className = 'pill state-raw';
+          ? `Đang lấy mẫu cổ tay (${rem.toFixed(1)}s)...`
+          : `Đang xoay hệ trục mắt đọc...`;
+      } else if (state.compareMode === 'raw' || (Math.abs(comp) < 0.05 && Math.abs(th) > 0.5)) {
+        stateChip.className = 'chip is-raw';
         stateText.textContent = `Gen 1: Lệch ${fmtSign(th, 1)}°`;
       } else {
-        statePill.className = 'pill state-locked';
+        stateChip.className = 'chip is-locked';
         stateText.textContent = `Đã khóa bù góc ${fmtSign(comp, 1)}°`;
       }
     }
@@ -640,27 +861,54 @@
     function buildSampleTracks() {
       state.rawTrack = [];
       state.compTrack = [];
-      const cx = P.w * 0.5, cy = P.h * 0.52;
-      const span = 215;
-      const n = 90;
+      const cx = P.w * 0.5, cy = P.h * 0.50;
+      const span = 225;
+      const n = 96;
       for (let i = 0; i <= n; i++) {
         const u = -1 + 2 * (i / n);
         const dx = u * span;
         const rawY = dx * Math.tan(deg2rad(state.wristAngleDeg));
-        const resDeg = state.wristAngleDeg - state.appliedCompDeg;
-        const compY = dx * Math.tan(deg2rad(resDeg));
+        const compY = dx * Math.tan(deg2rad(state.wristAngleDeg - state.appliedCompDeg));
         state.rawTrack.push({ x: cx + dx, y: cy - rawY });
         state.compTrack.push({ x: cx + dx, y: cy - compY });
       }
     }
 
-    // Event Listeners
+    // Event bindings
     slider.addEventListener('input', e => setWristAngle(parseFloat(e.target.value), true));
     document.querySelectorAll('.btn-preset').forEach(btn => {
       btn.addEventListener('click', () => setWristAngle(parseFloat(btn.dataset.angle), true));
     });
 
+    function syncCompareTabs() {
+      const ab = document.getElementById('tabCompare');
+      const raw = document.getElementById('tabRawOnly');
+      ab.className = state.compareMode === 'ab' ? 'is-comp' : '';
+      ab.setAttribute('aria-selected', state.compareMode === 'ab');
+      raw.className = state.compareMode === 'raw' ? 'is-raw' : '';
+      raw.setAttribute('aria-selected', state.compareMode === 'raw');
+    }
+
+    document.getElementById('tabCompare').addEventListener('click', () => {
+      state.compareMode = 'ab';
+      state.targetCompDeg = state.wristAngleDeg;
+      setStepperState('done', 'done', 'done');
+      syncCompareTabs();
+      updateReadouts();
+    });
+    document.getElementById('tabRawOnly').addEventListener('click', () => {
+      state.compareMode = 'raw';
+      state.targetCompDeg = 0;
+      setStepperState('done', 'done', '');
+      syncCompareTabs();
+      updateReadouts();
+    });
+
     document.getElementById('btnAutoDemo').addEventListener('click', () => {
+      if (reducedMotion) {
+        setWristAngle(state.wristAngleDeg, true);
+        return;
+      }
       state.mode = 'auto_demo';
       state.demoStartTime = performance.now();
       state.appliedCompDeg = 0;
@@ -672,8 +920,9 @@
       state.calLockFlash = 0;
       state.compareMode = 'ab';
       syncCompareTabs();
-      padHintLeft.innerHTML = '🔄 <strong>Bước 1/2:</strong> Đang thu thập quỹ đạo lia cổ tay tự nhiên trong 5 giây...';
-      padHintRight.textContent = 'PCA Linear Regression đang chạy';
+      setStepperState('active', '', '');
+      padHintLeft.innerHTML = '<strong>Bước 01:</strong> Đang thu thập quỹ đạo lia cổ tay tự nhiên trong 5 giây...';
+      padHintRight.textContent = 'SAMPLING · 1000 Hz';
     });
 
     document.getElementById('btnManualCal').addEventListener('click', () => {
@@ -688,36 +937,20 @@
       state.calLockFlash = 0;
       state.compareMode = 'ab';
       syncCompareTabs();
-      padHintLeft.innerHTML = '✋ <strong>Hãy lia chuột qua lại theo đường ngang tự nhiên nhất</strong> trong 5 giây!';
-      padHintRight.textContent = 'Đang chờ chuyển động...';
+      setStepperState('active', '', '');
+      padHintLeft.innerHTML = '<strong>Hãy lia chuột qua lại theo đường ngang tự nhiên nhất</strong> trong 5 giây!';
+      padHintRight.textContent = 'WAITING INPUT...';
     });
 
     document.getElementById('btnReset').addEventListener('click', () => {
+      state.compareMode = 'ab';
+      syncCompareTabs();
       setWristAngle(8.0, true);
-      state.compareMode = 'ab';
-      syncCompareTabs();
-      padHintLeft.innerHTML = '💡 Giữ chuột &amp; lia ngang trên vùng này — hoặc bấm <strong>Chạy Demo 5 giây</strong>';
-      padHintRight.textContent = 'R² = 0.998 · Khớp trục 100%';
+      padHintLeft.innerHTML = 'Giữ chuột và kéo ngang để kiểm thử — hoặc nhấn <strong>Chạy Demo Hiệu chuẩn 5 giây</strong>';
+      padHintRight.textContent = 'R² = 0.998 · LOCKED';
     });
 
-    function syncCompareTabs() {
-      document.getElementById('tabCompare').className = state.compareMode === 'ab' ? 'active-comp' : '';
-      document.getElementById('tabRawOnly').className = state.compareMode === 'raw' ? 'active-raw' : '';
-    }
-    document.getElementById('tabCompare').addEventListener('click', () => {
-      state.compareMode = 'ab';
-      state.targetCompDeg = state.wristAngleDeg;
-      syncCompareTabs();
-      updateReadouts();
-    });
-    document.getElementById('tabRawOnly').addEventListener('click', () => {
-      state.compareMode = 'raw';
-      state.targetCompDeg = 0;
-      syncCompareTabs();
-      updateReadouts();
-    });
-
-    // Interactive Mouse Swiping on Pad
+    // Pointer interaction on Pad
     function getPadCoords(e) {
       const rect = padCanvas.getBoundingClientRect();
       return {
@@ -742,15 +975,16 @@
         if (state.lastDrag) {
           const dx = pt.x - state.lastDrag.x;
           const dy = -(pt.y - state.lastDrag.y);
-          if (Math.hypot(dx, dy) > 2.5) {
+          if (Math.hypot(dx, dy) > 2.2) {
             state.calSamples.push({ dx, dy });
             state.rawTrack.push(pt);
-            if (state.rawTrack.length > 160) state.rawTrack.shift();
+            if (state.rawTrack.length > 170) state.rawTrack.shift();
             const est = estimateAnglePCA(state.calSamples);
             state.wristAngleDeg = est;
             slider.value = est;
             angleVal.textContent = `${fmtSign(est, 1)}°`;
-            padHintRight.textContent = `Mẫu: ${state.calSamples.length} · Ước lượng: ${fmtSign(est, 1)}°`;
+            setStepperState('done', 'active', '');
+            padHintRight.textContent = `SAMPLES: ${state.calSamples.length} · θ = ${fmtSign(est, 1)}°`;
           }
         }
         state.lastDrag = pt;
@@ -762,19 +996,13 @@
       const dy = pt.y - state.lastDrag.y;
       if (Math.hypot(dx, dy) < 1.5) return;
 
-      // Simulate user's natural horizontal swipe experiencing wristAngleDeg in raw sensor space
       const lastRaw = state.rawTrack[state.rawTrack.length - 1] || pt;
       const lastComp = state.compTrack[state.compTrack.length - 1] || pt;
-
-      // Raw Gen 1 introduces diagonal drift of wristAngleDeg
       const rawStep = rotate2D(dx, dy, -state.wristAngleDeg);
-      const nextRaw = { x: lastRaw.x + rawStep.x, y: lastRaw.y + rawStep.y };
-      // Gen 2 applies appliedCompDeg to cancel it back to user's intended motion
       const compStep = rotate2D(rawStep.x, rawStep.y, state.appliedCompDeg);
-      const nextComp = { x: lastComp.x + compStep.x, y: lastComp.y + compStep.y };
 
-      state.rawTrack.push(nextRaw);
-      state.compTrack.push(nextComp);
+      state.rawTrack.push({ x: lastRaw.x + rawStep.x, y: lastRaw.y + rawStep.y });
+      state.compTrack.push({ x: lastComp.x + compStep.x, y: lastComp.y + compStep.y });
       if (state.rawTrack.length > 180) { state.rawTrack.shift(); state.compTrack.shift(); }
       state.lastDrag = pt;
     });
@@ -782,9 +1010,9 @@
     padCanvas.addEventListener('pointerup', () => { state.isDragging = false; state.lastDrag = null; });
 
     // =========================================================================
-    // DRAWING HELPERS — LEFT PANEL (MOUSE & OPTICAL SENSOR AXES)
+    // CANVAS 1: PRECISION OPTICAL SENSOR & MOUSE BLUEPRINT
     // =========================================================================
-    function drawArrow(ctx, x1, y1, x2, y2, color, width = 2.2, dashed = false, headSize = 9) {
+    function drawArrow(ctx, x1, y1, x2, y2, color, width = 2.2, dashed = false, head = 9) {
       ctx.save();
       ctx.strokeStyle = color;
       ctx.fillStyle = color;
@@ -795,12 +1023,11 @@
       ctx.lineTo(x2, y2);
       ctx.stroke();
       ctx.setLineDash([]);
-
       const ang = Math.atan2(y2 - y1, x2 - x1);
       ctx.beginPath();
       ctx.moveTo(x2, y2);
-      ctx.lineTo(x2 - headSize * Math.cos(ang - 0.42), y2 - headSize * Math.sin(ang - 0.42));
-      ctx.lineTo(x2 - headSize * Math.cos(ang + 0.42), y2 - headSize * Math.sin(ang + 0.42));
+      ctx.lineTo(x2 - head * Math.cos(ang - 0.40), y2 - head * Math.sin(ang - 0.40));
+      ctx.lineTo(x2 - head * Math.cos(ang + 0.40), y2 - head * Math.sin(ang + 0.40));
       ctx.closePath();
       ctx.fill();
       ctx.restore();
@@ -811,172 +1038,169 @@
       const w = M.w, h = M.h;
       ctx.clearRect(0, 0, w, h);
 
-      // Subtle engineering grid
-      ctx.strokeStyle = 'rgba(255,255,255,0.035)';
+      // Precision radial radar & technical grid
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.05)';
       ctx.lineWidth = 1;
-      for (let x = 20; x < w; x += 28) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-      }
-      for (let y = 20; y < h; y += 28) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-      }
+      for (let x = 24; x < w; x += 30) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+      for (let y = 24; y < h; y += 30) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
 
-      const cx = w * 0.50;
-      const cy = h * 0.52;
-      const swipeOffset = (state.mode === 'auto_demo' && state.calProgress < 1)
-        ? Math.sin(now * 0.006) * 26
-        : Math.sin(now * 0.0022) * 10;
+      const cx = w * 0.50, cy = h * 0.53;
+      const swipeOffset = reducedMotion ? 0 : (
+        (state.mode === 'auto_demo' && state.calProgress < 1)
+          ? Math.sin(now * 0.0062) * 28
+          : Math.sin(now * 0.0020) * 9
+      );
 
-      // Natural wrist trajectory axis (world horizontal rotated by wristAngleDeg)
       const thRad = deg2rad(state.wristAngleDeg);
       const compRad = deg2rad(state.appliedCompDeg);
 
-      // Subtle degree protractor ring around sensor
+      // Fixed Optical Lab Protractor Ring
       ctx.save();
       ctx.translate(cx, cy);
-      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
       ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.arc(0, 0, 146, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.arc(0, 0, 108, 0, Math.PI * 2); ctx.stroke();
-      for (let a = 0; a < 360; a += 15) {
+      ctx.beginPath(); ctx.arc(0, 0, 152, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.07)';
+      ctx.beginPath(); ctx.arc(0, 0, 110, 0, Math.PI * 2); ctx.stroke();
+
+      for (let a = 0; a < 360; a += 10) {
         const r = deg2rad(a);
-        const len = (a % 45 === 0) ? 9 : 4;
-        ctx.strokeStyle = (a % 90 === 0) ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.08)';
+        const major = (a % 30 === 0);
+        const len = major ? 9 : 4;
+        ctx.strokeStyle = major ? 'rgba(148, 163, 184, 0.28)' : 'rgba(148, 163, 184, 0.10)';
         ctx.beginPath();
-        ctx.moveTo(Math.cos(r) * (146 - len), Math.sin(r) * (146 - len));
-        ctx.lineTo(Math.cos(r) * 146, Math.sin(r) * 146);
+        ctx.moveTo(Math.cos(r) * (152 - len), Math.sin(r) * (152 - len));
+        ctx.lineTo(Math.cos(r) * 152, Math.sin(r) * 152);
         ctx.stroke();
       }
       ctx.restore();
 
-      // Mouse body translated subtly along natural wrist sweep
       const mx = cx + Math.cos(thRad) * swipeOffset;
       const my = cy - Math.sin(thRad) * swipeOffset;
 
       ctx.save();
       ctx.translate(mx, my);
 
-      // Soft ambient glow under mouse
-      const glow = ctx.createRadialGradient(0, 0, 15, 0, 0, 120);
-      glow.addColorStop(0, 'rgba(0, 184, 252, 0.14)');
+      // Optical sensor underglow
+      const glow = ctx.createRadialGradient(0, 0, 8, 0, 0, 118);
+      glow.addColorStop(0, 'rgba(0, 229, 163, 0.16)');
+      glow.addColorStop(0.55, 'rgba(0, 184, 252, 0.06)');
       glow.addColorStop(1, 'rgba(0, 184, 252, 0)');
       ctx.fillStyle = glow;
-      ctx.beginPath(); ctx.arc(0, 0, 120, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 0, 118, 0, Math.PI * 2); ctx.fill();
 
-      // Top-down silhouette of Lift Vertical Gen 2 (with +17mm Ulnar/Pinky Glide Rest on right!)
-      ctx.fillStyle = 'rgba(24, 28, 38, 0.92)';
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.20)';
+      // Top-down Lift Vertical Gen 2 CAD silhouette (with +17 mm Ulnar Wing)
+      const bodyGrad = ctx.createLinearGradient(-55, -90, 68, 95);
+      bodyGrad.addColorStop(0, '#1e2432');
+      bodyGrad.addColorStop(0.5, '#131722');
+      bodyGrad.addColorStop(1, '#0e1119');
+      ctx.fillStyle = bodyGrad;
+      ctx.strokeStyle = 'rgba(203, 213, 225, 0.28)';
       ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.moveTo(-4, -96);
-      ctx.bezierCurveTo(26, -96, 52, -62, 62, -16);
-      // Pronounced +17mm Ulnar / Pinky Glide Rest wing on +X
-      ctx.bezierCurveTo(72, 22, 64, 62, 42, 82);
-      ctx.bezierCurveTo(18, 102, -26, 102, -46, 78);
-      // Thumb scoop contour on -X
+      ctx.moveTo(-4, -98);
+      ctx.bezierCurveTo(26, -98, 52, -62, 62, -16);
+      ctx.bezierCurveTo(73, 22, 65, 64, 42, 84);
+      ctx.bezierCurveTo(18, 104, -26, 104, -46, 80);
       ctx.bezierCurveTo(-60, 56, -56, 8, -48, -32);
-      ctx.bezierCurveTo(-40, -72, -24, -96, -4, -96);
+      ctx.bezierCurveTo(-40, -74, -24, -98, -4, -98);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      // Bio-silicone rear palm & thumb cushion zone
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.045)';
+      // Bio-silicone rear palm & thumb cushion outline
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.06)';
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(-44, 66);
-      ctx.bezierCurveTo(-50, 22, -42, -12, -22, -18);
-      ctx.bezierCurveTo(4, -22, 24, 8, 34, 48);
-      ctx.bezierCurveTo(40, 74, 18, 94, -10, 92);
-      ctx.bezierCurveTo(-28, 90, -40, 80, -44, 66);
-      ctx.fill();
-
-      // SmartWheel detail on upper-right slope
-      ctx.fillStyle = '#0e1117';
-      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.roundRect(14, -56, 12, 32, 6);
+      ctx.moveTo(-45, 66);
+      ctx.bezierCurveTo(-51, 22, -43, -10, -23, -17);
+      ctx.bezierCurveTo(4, -21, 25, 10, 35, 50);
+      ctx.bezierCurveTo(40, 74, 18, 95, -10, 93);
+      ctx.bezierCurveTo(-28, 91, -40, 81, -45, 66);
       ctx.fill();
       ctx.stroke();
 
-      // USB-C port indicator at nose
-      ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
-      ctx.beginPath();
-      ctx.roundRect(-14, -99, 20, 4, 2);
-      ctx.fill();
+      // SmartWheel detail
+      ctx.fillStyle = '#090c12';
+      ctx.strokeStyle = 'rgba(203, 213, 225, 0.30)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.roundRect(14, -56, 12, 32, 6); ctx.fill(); ctx.stroke();
 
-      // Central Optical Sensor Module
-      const pulse = 0.65 + 0.35 * Math.sin(now * 0.005);
-      ctx.fillStyle = `rgba(0, 229, 163, ${0.15 + 0.12 * pulse})`;
-      ctx.beginPath(); ctx.arc(0, 0, 20, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#0b1016';
-      ctx.strokeStyle = state.calLockFlash > 0.05 ? '#ffffff' : 'var(--emerald)';
+      // Flush USB-C nose indicator
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.65)';
+      ctx.beginPath(); ctx.roundRect(-14, -100, 20, 4, 2); ctx.fill();
+
+      // Optical sensor scanning ring
+      const scanR = 14 + ((now * 0.025) % 24);
+      const scanAlpha = Math.max(0, 0.45 * (1 - (scanR - 14) / 24));
+      if (!reducedMotion) {
+        ctx.strokeStyle = `rgba(0, 229, 163, ${scanAlpha})`;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(0, 0, scanR, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.fillStyle = '#070b10';
+      ctx.strokeStyle = state.calLockFlash > 0.05 ? '#ffffff' : '#00e5a3';
       ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI * 2); ctx.stroke();
-      ctx.fill();
-      ctx.fillStyle = 'var(--emerald)';
+      ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#00e5a3';
       ctx.beginPath(); ctx.arc(0, 0, 4, 0, Math.PI * 2); ctx.fill();
 
-      // 1. Natural Wrist Horizontal Trajectory (Amber-Gold)
-      const L_u = 165;
+      // 1. Natural Wrist Trajectory (Amber)
       ctx.save();
-      ctx.strokeStyle = 'rgba(255, 176, 32, 0.45)';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.45)';
+      ctx.lineWidth = 1.8;
       ctx.setLineDash([4, 4]);
       ctx.beginPath();
-      ctx.moveTo(-Math.cos(thRad) * L_u, Math.sin(thRad) * L_u);
-      ctx.lineTo(Math.cos(thRad) * L_u, -Math.sin(thRad) * L_u);
+      ctx.moveTo(-Math.cos(thRad) * 168, Math.sin(thRad) * 168);
+      ctx.lineTo(Math.cos(thRad) * 168, -Math.sin(thRad) * 168);
       ctx.stroke();
       ctx.restore();
-      drawArrow(ctx, 0, 0, Math.cos(thRad) * 140, -Math.sin(thRad) * 140, '#ffb020', 2.4, false, 9);
+      drawArrow(ctx, 0, 0, Math.cos(thRad) * 144, -Math.sin(thRad) * 144, '#f59e0b', 2.4, false, 9);
 
-      // 2. Raw Uncompensated Gen 1 Optical Sensor Frame (Coral Red, fixed at 0 deg)
-      drawArrow(ctx, 0, 0, 128, 0, '#ff5a5f', 2.0, true, 8);
-      drawArrow(ctx, 0, 0, 0, -112, 'rgba(255, 90, 95, 0.7)', 1.8, true, 7);
+      // 2. Gen 1 Raw Sensor Frame (Coral Red, 0 deg)
+      drawArrow(ctx, 0, 0, 130, 0, '#ff5a65', 2.0, true, 8);
+      drawArrow(ctx, 0, 0, 0, -114, 'rgba(255, 90, 101, 0.65)', 1.8, true, 7);
 
-      // 3. Compensated Gen 2 Optical Sensor Frame (Emerald Green, rotated by appliedCompDeg!)
+      // 3. Gen 2 Compensated Sensor Frame (Emerald, rotated by appliedCompDeg)
       const cX = Math.cos(compRad), cY = -Math.sin(compRad);
       const cYx = Math.sin(compRad), cYy = -Math.cos(compRad);
-      drawArrow(ctx, 0, 0, cX * 134, cY * 134, '#00e5a3', 2.8, false, 10);
-      drawArrow(ctx, 0, 0, cYx * 114, cYy * 114, 'rgba(0, 229, 163, 0.85)', 2.2, false, 8);
+      drawArrow(ctx, 0, 0, cX * 138, cY * 138, '#00e5a3', 2.8, false, 10);
+      drawArrow(ctx, 0, 0, cYx * 116, cYy * 116, 'rgba(0, 229, 163, 0.85)', 2.2, false, 8);
 
-      // Angle Sector Arc between Raw X (0 deg) and Compensated X (compRad)
+      // Angle Sector Arc
       if (Math.abs(state.wristAngleDeg) > 0.3) {
-        const arcR = 76;
+        const arcR = 80;
         ctx.save();
-        ctx.fillStyle = 'rgba(0, 184, 252, 0.16)';
+        ctx.fillStyle = 'rgba(0, 184, 252, 0.18)';
         ctx.strokeStyle = '#00b8fc';
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(0, 0);
-        const startA = 0;
-        const endA = -thRad;
-        ctx.arc(0, 0, arcR, startA, endA, thRad > 0);
+        ctx.arc(0, 0, arcR, 0, -thRad, thRad > 0);
         ctx.closePath();
         ctx.fill();
         ctx.beginPath();
-        ctx.arc(0, 0, arcR, startA, endA, thRad > 0);
+        ctx.arc(0, 0, arcR, 0, -thRad, thRad > 0);
         ctx.stroke();
 
-        // Degree label next to arc
         const midA = -thRad * 0.5;
         ctx.fillStyle = '#00b8fc';
-        ctx.font = '700 13px Consolas, monospace';
+        ctx.font = '700 13px "JetBrains Mono", monospace';
         ctx.fillText(`θ = ${fmtSign(state.wristAngleDeg, 1)}°`, Math.cos(midA) * (arcR + 12), Math.sin(midA) * (arcR + 12) + 4);
         ctx.restore();
       }
 
       // Axis Labels
-      ctx.font = '700 11.5px Consolas, monospace';
-      ctx.fillStyle = '#ff5a5f';
-      ctx.fillText('X_raw (Gen 1)', 134, 15);
+      ctx.font = '700 11.5px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#ff5a65';
+      ctx.fillText('X_raw (Gen 1)', 136, 15);
       ctx.fillStyle = '#00e5a3';
-      ctx.fillText("X' (Gen 2)", cX * 138 + 4, cY * 138 - 8);
-      ctx.fillText("Y'", cYx * 118 + 6, cYy * 118 + 4);
+      ctx.fillText("X' (Gen 2)", cX * 142 + 4, cY * 142 - 8);
+      ctx.fillText("Y'", cYx * 120 + 6, cYy * 120 + 4);
 
-      // Lock-in flash ring when calibration completes
       if (state.calLockFlash > 0.01) {
-        const rr = 22 + (1 - state.calLockFlash) * 110;
+        const rr = 22 + (1 - state.calLockFlash) * 115;
         ctx.strokeStyle = `rgba(0, 229, 163, ${state.calLockFlash})`;
         ctx.lineWidth = 3;
         ctx.beginPath(); ctx.arc(0, 0, rr, 0, Math.PI * 2); ctx.stroke();
@@ -984,85 +1208,86 @@
 
       ctx.restore();
 
-      // Corner HUD tag
-      ctx.fillStyle = 'rgba(15, 18, 25, 0.82)';
-      ctx.strokeStyle = 'rgba(255,255,255,0.1)';
-      ctx.beginPath(); ctx.roundRect(12, 12, 182, 42, 8); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#8b95a7';
-      ctx.font = '600 10.5px Segoe UI, sans-serif';
-      ctx.fillText('TRẠNG THÁI MẮT ĐỌC', 22, 28);
-      ctx.fillStyle = Math.abs(state.wristAngleDeg - state.appliedCompDeg) < 0.25 ? '#00e5a3' : '#ff5a5f';
-      ctx.font = '700 12.5px Consolas, monospace';
+      // Top-left Telemetry HUD Pill
+      ctx.fillStyle = 'rgba(10, 14, 21, 0.88)';
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect(14, 14, 198, 44, 9); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 10px "Be Vietnam Pro", sans-serif';
+      ctx.fillText('OPTICAL FRAME TELEMETRY', 24, 30);
+      const aligned = Math.abs(state.wristAngleDeg - state.appliedCompDeg) < 0.25;
+      ctx.fillStyle = aligned ? '#00e5a3' : '#ff5a65';
+      ctx.font = '700 12px "JetBrains Mono", monospace';
       ctx.fillText(
-        Math.abs(state.wristAngleDeg - state.appliedCompDeg) < 0.25
-          ? `ALIGNED · COMP ${fmtSign(-state.appliedCompDeg, 1)}°`
-          : `OFFSET ERROR ${fmtSign(state.wristAngleDeg - state.appliedCompDeg, 1)}°`,
-        22, 45
+        aligned
+          ? `LOCKED · R(${fmtSign(-state.appliedCompDeg, 1)}°)`
+          : `DRIFT · ERR ${fmtSign(state.wristAngleDeg - state.appliedCompDeg, 1)}°`,
+        24, 48
       );
     }
 
     // =========================================================================
-    // DRAWING HELPERS — RIGHT PANEL (CALIBRATION & A/B CURSOR PAD)
+    // CANVAS 2: INTERACTIVE A/B CURSOR TRACKING & 5s CALIBRATION PAD
     // =========================================================================
     function drawPad(now) {
       const ctx = pCtx;
       const w = P.w, h = P.h;
       ctx.clearRect(0, 0, w, h);
 
-      // Background grid (spreadsheet / timeline target lines)
-      ctx.strokeStyle = 'rgba(255,255,255,0.035)';
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.045)';
       ctx.lineWidth = 1;
-      for (let x = 0; x < w; x += 32) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-      }
-      for (let y = 0; y < h; y += 32) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-      }
+      for (let x = 0; x < w; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+      for (let y = 0; y < h; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
 
-      const cy = h * 0.50;
-      // Target ideal horizontal corridor (Excel row / timeline track)
-      ctx.fillStyle = 'rgba(0, 229, 163, 0.045)';
-      ctx.fillRect(28, cy - 16, w - 56, 32);
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+      const cy = h * 0.49;
+
+      // Ideal Horizontal Target Corridor (Excel Row / Timeline)
+      ctx.fillStyle = 'rgba(0, 229, 163, 0.05)';
+      ctx.fillRect(28, cy - 17, w - 56, 34);
+      ctx.strokeStyle = 'rgba(0, 229, 163, 0.22)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(28, cy - 17, w - 56, 34);
+
+      ctx.strokeStyle = 'rgba(248, 250, 252, 0.20)';
       ctx.setLineDash([6, 6]);
       ctx.beginPath(); ctx.moveTo(28, cy); ctx.lineTo(w - 28, cy); ctx.stroke();
       ctx.setLineDash([]);
 
-      // Target guide labels
-      ctx.fillStyle = 'rgba(255,255,255,0.35)';
-      ctx.font = '600 11px Segoe UI, sans-serif';
-      ctx.fillText('HÀNG MỤC TIÊU NGANG (0.0°)', 34, cy - 22);
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.65)';
+      ctx.font = '600 10.5px "JetBrains Mono", monospace';
+      ctx.fillText('TARGET HORIZONTAL CORRIDOR (0.0° · EXCEL / TIMELINE)', 34, cy - 24);
 
-      // Draw Gen 1 Raw Track (Coral Red — diagonal drift!)
+      // Gen 1 Raw Track (Coral)
       if (state.rawTrack.length > 1) {
         ctx.save();
-        ctx.strokeStyle = '#ff5a5f';
+        ctx.strokeStyle = '#ff5a65';
         ctx.lineWidth = 3;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
-        ctx.shadowColor = 'rgba(255, 90, 95, 0.45)';
-        ctx.shadowBlur = 8;
+        ctx.shadowColor = 'rgba(255, 90, 101, 0.45)';
+        ctx.shadowBlur = 10;
         ctx.beginPath();
         state.rawTrack.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
         ctx.stroke();
         ctx.restore();
 
         const lastR = state.rawTrack[state.rawTrack.length - 1];
-        ctx.fillStyle = '#ff5a5f';
+        ctx.fillStyle = '#ff5a65';
         ctx.beginPath(); ctx.arc(lastR.x, lastR.y, 5.5, 0, Math.PI * 2); ctx.fill();
-        ctx.font = '700 11.5px Segoe UI, sans-serif';
-        ctx.fillText(`Gen 1 (Chưa bù: lệch ${fmtSign(state.wristAngleDeg, 1)}°)`, Math.min(lastR.x + 10, w - 185), Math.max(26, lastR.y - 10));
+        ctx.font = '700 11.5px "Be Vietnam Pro", sans-serif';
+        ctx.fillText(`Gen 1 (Chưa bù: ${fmtSign(state.wristAngleDeg, 1)}°)`, Math.min(lastR.x + 10, w - 180), Math.max(28, lastR.y - 12));
       }
 
-      // Draw Gen 2 Compensated Track (Emerald Green — dead straight!)
+      // Gen 2 Compensated Track (Emerald)
       if (state.compareMode === 'ab' && state.compTrack.length > 1 && state.mode !== 'manual_cal') {
         ctx.save();
         ctx.strokeStyle = '#00e5a3';
         ctx.lineWidth = 3.2;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
-        ctx.shadowColor = 'rgba(0, 229, 163, 0.5)';
-        ctx.shadowBlur = 10;
+        ctx.shadowColor = 'rgba(0, 229, 163, 0.50)';
+        ctx.shadowBlur = 12;
         ctx.beginPath();
         state.compTrack.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
         ctx.stroke();
@@ -1071,37 +1296,34 @@
         const lastC = state.compTrack[state.compTrack.length - 1];
         ctx.fillStyle = '#00e5a3';
         ctx.beginPath(); ctx.arc(lastC.x, lastC.y, 6, 0, Math.PI * 2); ctx.fill();
-        ctx.font = '700 11.5px Segoe UI, sans-serif';
-        ctx.fillText('Gen 2 (Đã xoay bù: 0.0°)', Math.min(lastC.x + 10, w - 165), lastC.y + 18);
+        ctx.font = '700 11.5px "Be Vietnam Pro", sans-serif';
+        ctx.fillText('Gen 2 (Đã xoay bù: 0.0°)', Math.min(lastC.x + 10, w - 170), lastC.y + 20);
       }
 
-      // Animated live test cursor gliding along both tracks when idle in ready mode
+      // Animated live cursor gliding on both tracks
       if (state.mode === 'ready' && !state.isDragging) {
-        const u = Math.sin(now * 0.0022);
+        const u = reducedMotion ? 0.65 : Math.sin(now * 0.0022);
         const cx = w * 0.5;
-        const dx = u * 210;
+        const dx = u * 218;
         const rawY = cy - dx * Math.tan(deg2rad(state.wristAngleDeg));
         const compY = cy - dx * Math.tan(deg2rad(state.wristAngleDeg - state.appliedCompDeg));
 
-        // Vertical drift error bar between Gen 1 and Gen 2 cursor
         if (state.compareMode === 'ab' && Math.abs(rawY - compY) > 4) {
           ctx.save();
-          ctx.strokeStyle = 'rgba(255, 176, 32, 0.65)';
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.72)';
           ctx.setLineDash([3, 3]);
-          ctx.lineWidth = 1.5;
+          ctx.lineWidth = 1.6;
           ctx.beginPath(); ctx.moveTo(cx + dx, rawY); ctx.lineTo(cx + dx, compY); ctx.stroke();
-          ctx.fillStyle = '#ffb020';
-          ctx.font = '700 11px Consolas, monospace';
-          ctx.fillText(`Δy = ${Math.abs(rawY - compY).toFixed(0)}px`, cx + dx + 8, (rawY + compY) * 0.5 + 4);
+          ctx.fillStyle = '#f59e0b';
+          ctx.font = '700 11.5px "JetBrains Mono", monospace';
+          ctx.fillText(`Δy = ${Math.abs(rawY - compY).toFixed(0)}px`, cx + dx + 10, (rawY + compY) * 0.5 + 4);
           ctx.restore();
         }
 
-        // Gen 1 cursor dot
-        ctx.fillStyle = '#ff5a5f';
+        ctx.fillStyle = '#ff5a65';
         ctx.beginPath(); ctx.arc(cx + dx, rawY, 6.5, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.8; ctx.stroke();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
 
-        // Gen 2 cursor dot
         if (state.compareMode === 'ab') {
           ctx.fillStyle = '#00e5a3';
           ctx.beginPath(); ctx.arc(cx + dx, compY, 7, 0, Math.PI * 2); ctx.fill();
@@ -1109,13 +1331,13 @@
         }
       }
 
-      // 5-Second Guided Calibration Circular Progress HUD
+      // 5s Circular Countdown Ring HUD
       if (state.mode === 'auto_demo' || state.mode === 'manual_cal') {
         const rx = w - 68, ry = 64, rad = 34;
         ctx.save();
-        ctx.fillStyle = 'rgba(15, 18, 25, 0.88)';
-        ctx.beginPath(); ctx.arc(rx, ry, rad + 8, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+        ctx.fillStyle = 'rgba(10, 14, 21, 0.90)';
+        ctx.beginPath(); ctx.arc(rx, ry, rad + 9, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
         ctx.lineWidth = 5;
         ctx.beginPath(); ctx.arc(rx, ry, rad, 0, Math.PI * 2); ctx.stroke();
 
@@ -1126,90 +1348,90 @@
         ctx.arc(rx, ry, rad, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, state.calProgress));
         ctx.stroke();
 
-        ctx.fillStyle = '#fff';
-        ctx.font = '700 14px Consolas, monospace';
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '700 14px "JetBrains Mono", monospace';
         ctx.textAlign = 'center';
         const secs = Math.max(0, 5 * (1 - state.calProgress));
-        ctx.fillText(state.calProgress < 1 ? `${secs.toFixed(1)}s` : 'OK ✓', rx, ry + 5);
+        ctx.fillText(state.calProgress < 1 ? `${secs.toFixed(1)}s` : 'LOCKED', rx, ry + 5);
         ctx.restore();
       }
     }
 
     // =========================================================================
-    // MAIN ANIMATION LOOP
+    // MAIN LOOP (Pauses when tab hidden for performance)
     // =========================================================================
     function tick(now) {
-      // Smoothly interpolate appliedCompDeg toward targetCompDeg
-      const diff = state.targetCompDeg - state.appliedCompDeg;
-      if (Math.abs(diff) > 0.02) {
-        state.appliedCompDeg += diff * 0.085;
-      } else {
-        state.appliedCompDeg = state.targetCompDeg;
-      }
+      if (!document.hidden) {
+        const diff = state.targetCompDeg - state.appliedCompDeg;
+        if (Math.abs(diff) > 0.02) {
+          state.appliedCompDeg += diff * 0.09;
+        } else {
+          state.appliedCompDeg = state.targetCompDeg;
+        }
 
-      if (state.calLockFlash > 0) {
-        state.calLockFlash = Math.max(0, state.calLockFlash - 0.022);
-      }
+        if (state.calLockFlash > 0) {
+          state.calLockFlash = Math.max(0, state.calLockFlash - 0.022);
+        }
 
-      // Handle 5-Second Auto Demo Sequence
-      if (state.mode === 'auto_demo') {
-        const elapsed = (now - state.demoStartTime) / 1000.0;
-        if (elapsed <= 5.0) {
-          state.calProgress = elapsed / 5.0;
-          // Simulate natural back-and-forth wrist swipes with tiny realistic human jitter
-          const u = Math.sin(elapsed * 2.8);
-          const cx = P.w * 0.5, cy = P.h * 0.50;
-          const dx = u * 205;
-          const jitter = Math.sin(elapsed * 19.3) * 1.4;
-          const rawY = cy - dx * Math.tan(deg2rad(state.wristAngleDeg)) + jitter;
-          state.rawTrack.push({ x: cx + dx, y: rawY });
-          if (state.rawTrack.length > 140) state.rawTrack.shift();
-          padHintRight.textContent = `Đang đo góc lệch... ${fmtSign(state.wristAngleDeg, 1)}°`;
-        } else if (elapsed <= 6.8) {
-          // Stage 2: Lock angle & smoothly rotate optical sensor axes!
-          state.calProgress = 1.0;
-          if (state.targetCompDeg !== state.wristAngleDeg) {
-            state.targetCompDeg = state.wristAngleDeg;
-            state.calLockFlash = 1.0;
-            padHintLeft.innerHTML = `✅ <strong>Bước 2/2:</strong> Đã tính ra góc lệch <strong>${fmtSign(state.wristAngleDeg, 1)}°</strong> — đang tự động xoay hệ trục mắt đọc!`;
-            padHintRight.textContent = `Xoay bù R(${fmtSign(-state.wristAngleDeg, 1)}°)`;
+        if (state.mode === 'auto_demo') {
+          const elapsed = (now - state.demoStartTime) / 1000.0;
+          if (elapsed <= 5.0) {
+            state.calProgress = elapsed / 5.0;
+            if (elapsed > 2.5) setStepperState('done', 'active', '');
+            const u = Math.sin(elapsed * 2.8);
+            const cx = P.w * 0.5, cy = P.h * 0.49;
+            const dx = u * 212;
+            const jitter = Math.sin(elapsed * 19.3) * 1.4;
+            const rawY = cy - dx * Math.tan(deg2rad(state.wristAngleDeg)) + jitter;
+            state.rawTrack.push({ x: cx + dx, y: rawY });
+            if (state.rawTrack.length > 145) state.rawTrack.shift();
+            padHintRight.textContent = `PCA FIT · θ = ${fmtSign(state.wristAngleDeg, 1)}°`;
+          } else if (elapsed <= 6.8) {
+            state.calProgress = 1.0;
+            setStepperState('done', 'done', 'active');
+            if (state.targetCompDeg !== state.wristAngleDeg) {
+              state.targetCompDeg = state.wristAngleDeg;
+              state.calLockFlash = 1.0;
+              padHintLeft.innerHTML = `<strong>Bước 03:</strong> Đã tìm ra góc lệch <strong>${fmtSign(state.wristAngleDeg, 1)}°</strong> — đang xoay hệ trục mắt đọc!`;
+              padHintRight.textContent = `ROTATING R(${fmtSign(-state.wristAngleDeg, 1)}°)`;
+            }
+            buildSampleTracks();
+          } else {
+            state.mode = 'ready';
+            setStepperState('done', 'done', 'done');
+            buildSampleTracks();
+            padHintLeft.innerHTML = `<strong>Hoàn tất hiệu chuẩn!</strong> Mắt đọc quang học đã khớp 100% với cổ tay (${fmtSign(state.wristAngleDeg, 1)}°).`;
+            padHintRight.textContent = 'R² = 0.998 · LOCKED';
           }
-          buildSampleTracks();
-        } else {
-          state.mode = 'ready';
-          buildSampleTracks();
-          padHintLeft.innerHTML = `🎯 <strong>Hoàn tất hiệu chuẩn!</strong> Mắt đọc quang học đã khớp 100% với quỹ đạo cổ tay (${fmtSign(state.wristAngleDeg, 1)}°).`;
-          padHintRight.textContent = 'R² = 0.998 · Khớp trục 100%';
         }
-      }
 
-      // Handle 5-Second Manual Calibration
-      if (state.mode === 'manual_cal') {
-        const elapsed = (now - state.demoStartTime) / 1000.0;
-        if (elapsed <= 5.0) {
-          state.calProgress = elapsed / 5.0;
-        } else {
-          state.calProgress = 1.0;
-          const finalDeg = Math.round(estimateAnglePCA(state.calSamples) * 2) / 2;
-          state.wristAngleDeg = finalDeg;
-          state.targetCompDeg = finalDeg;
-          state.calLockFlash = 1.0;
-          state.mode = 'ready';
-          slider.value = finalDeg;
-          angleVal.textContent = `${fmtSign(finalDeg, 1)}°`;
-          buildSampleTracks();
-          padHintLeft.innerHTML = `✅ <strong>Đã hiệu chuẩn theo cổ tay bạn (${fmtSign(finalDeg, 1)}°)!</strong> Kéo chuột để kiểm chứng độ thẳng hàng.`;
-          padHintRight.textContent = `Khóa bù góc ${fmtSign(-finalDeg, 1)}° ✓`;
+        if (state.mode === 'manual_cal') {
+          const elapsed = (now - state.demoStartTime) / 1000.0;
+          if (elapsed <= 5.0) {
+            state.calProgress = elapsed / 5.0;
+          } else {
+            state.calProgress = 1.0;
+            const finalDeg = Math.round(estimateAnglePCA(state.calSamples) * 2) / 2;
+            state.wristAngleDeg = finalDeg;
+            state.targetCompDeg = finalDeg;
+            state.calLockFlash = 1.0;
+            state.mode = 'ready';
+            slider.value = finalDeg;
+            angleVal.textContent = `${fmtSign(finalDeg, 1)}°`;
+            setStepperState('done', 'done', 'done');
+            buildSampleTracks();
+            padHintLeft.innerHTML = `<strong>Đã hiệu chuẩn theo cổ tay bạn (${fmtSign(finalDeg, 1)}°)!</strong> Kéo chuột để kiểm chứng độ thẳng hàng.`;
+            padHintRight.textContent = `LOCKED ${fmtSign(-finalDeg, 1)}°`;
+          }
         }
-      }
 
-      updateReadouts();
-      drawMouseBlueprint(now);
-      drawPad(now);
+        updateReadouts();
+        drawMouseBlueprint(now);
+        drawPad(now);
+      }
       requestAnimationFrame(tick);
     }
 
-    // Initialize
     setWristAngle(8.0, true);
     requestAnimationFrame(tick);
   </script>
