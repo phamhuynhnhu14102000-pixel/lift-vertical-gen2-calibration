@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô Phỏng Mạch Điện Tương Tác — Logitech Lift Vertical Gen 2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #070B14;
+      --panel: #0F172A;
+      --panel-2: #162035;
+      --border: #24324B;
+      --text: #F1F5F9;
+      --muted: #94A3B8;
+      --orange: #F59E0B;
+      --blue: #38BDF8;
+      --green: #22C55E;
+      --purple: #A855F7;
+      --cyan: #06B6D4;
+      --red: #EF4444;
+      --warm: #FEF08A;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 20% 0%, #111D35 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(10px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand h1 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--blue);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .brand p { font-size: 0.82rem; color: var(--muted); margin-top: 3px; }
+    .header-actions { display: flex; gap: 10px; align-items: center; }
+    .btn {
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+    .btn:hover { border-color: var(--blue); transform: translateY(-1px); }
+    .btn.primary { background: linear-gradient(135deg, #0284C7, #2563EB); border-color: #38BDF8; }
+    .btn.active { background: rgba(34, 197, 94, 0.18); border-color: var(--green); color: #86EFAC; }
+    .btn.warn-active { background: rgba(245, 158, 11, 0.2); border-color: var(--orange); color: #FDE68A; }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 310px 1fr 330px;
+      gap: 16px;
+      padding: 16px 20px;
+      max-width: 1700px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    @media (max-width: 1200px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .ctrl-group {
+      background: rgba(22, 32, 53, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ctrl-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #E2E8F0;
+      display: flex;
+      justify-content: space-between;
+    }
+    .ctrl-hint { font-size: 0.74rem; color: var(--muted); line-height: 1.4; }
+    .btn-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+
+    /* SVG Stage */
+    .stage-wrap {
+      position: relative;
+      background: #080D18;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      flex: 1;
+      min-height: 520px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    svg#circuitSvg {
+      width: 100%;
+      height: 100%;
+      max-height: 620px;
+      user-select: none;
+    }
+    .block-node { cursor: pointer; transition: filter 0.2s; }
+    .block-node:hover { filter: brightness(1.15); }
+    .wire-base { fill: none; stroke: #23314A; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+    .wire-active {
+      fill: none;
+      stroke-width: 4.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 10 10;
+      animation: flow 0.7s linear infinite;
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+    .wire-active.on { opacity: 1; }
+    @keyframes flow {
+      from { stroke-dashoffset: 20; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    /* Telemetry & Scope */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .metric {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .metric .m-lbl { font-size: 0.72rem; color: var(--muted); }
+    .metric .m-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-top: 3px;
+    }
+    .scope-box {
+      background: #060A12;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    canvas#scopeCanvas { width: 100%; height: 155px; display: block; }
+    .explain-box {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      color: #E2E8F0;
+    }
+    .explain-box h3 { font-size: 0.88rem; color: var(--blue); margin-bottom: 6px; }
+    .log-box {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      background: #060A12;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      height: 115px;
+      overflow-y: auto;
+      color: #94A3B8;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .log-entry span { color: var(--blue); }
+    .led-dot {
+      display: inline-block;
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: #334155;
+      transition: all 0.2s;
+    }
+    .led-dot.lit {
+      background: #FEF08A;
+      box-shadow: 0 0 10px #FDE047, 0 0 18px #F59E0B;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Logitech Lift Vertical Gen 2 <span class="badge">INTERACTIVE CIRCUIT LAB</span></h1>
+      <p>Mô phỏng mạch điện bên trong trực quan cho người mới • Bấm thử từng tính năng để xem dòng điện &amp; tín hiệu chạy thực tế</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn primary" id="btnAutoDemo">▶ Chạy Demo Tự Động</button>
+      <button class="btn" id="btnReset">↺ Đặt lại</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- LEFT: INTERACTIVE CONTROLS -->
+    <section class="card">
+      <div class="card-title"><span>Bảng Điều Khiển Thử Nghiệm</span></div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-label"><span>1. Nguồn &amp; Sạc USB-C</span><span id="lblChgState" style="color:var(--muted)">Rút cáp</span></div>
+        <div class="btn-grid-2">
+          <button class="btn" id="btnUsb">⚡ Cắm USB-C</button>
+          <button class="btn active" id="btnMode">🟢 Hoạt động</button>
+        </div>
+        <div class="ctrl-hint">Thử cắm sạc 5V hoặc chuyển chế độ Ngủ (2 mA) ↔ Hoạt động (25 mA) để xem IC LDO giữ nguồn 3.3V ổn định.</div>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-label"><span>2. Phím SilentTouch (Chống dội RC)</span></div>
+        <div class="btn-grid-2">
+          <button class="btn" id="btnLmb">🖱 Nhấn LMB</button>
+          <button class="btn" id="btnRmb">🖱 Nhấn RMB</button>
+        </div>
+        <div class="ctrl-hint">Xem tín hiệu thô bị nảy cơ khí (đỏ) được mạch lọc RC (10kΩ + 100nF) làm mượt thành 1 click chuẩn (xanh).</div>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-label"><span>3. Con Lăn 4 Chiều (SmartWheel)</span></div>
+        <div class="btn-grid-2">
+          <button class="btn" id="btnScrollUp">▲ Cuộn lên</button>
+          <button class="btn" id="btnScrollDn">▼ Cuộn xuống</button>
+          <button class="btn" id="btnTiltL">◀ Nghiêng Trái</button>
+          <button class="btn" id="btnTiltR">▶ Nghiêng Phải</button>
+        </div>
+        <div class="ctrl-hint">Cuộn dọc dùng Encoder quang; nghiêng ngang kích 2 Micro-switch phụ nằm 2 bên khung con lăn.</div>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-label">
+          <span>4. Easy-Switch 3 Kênh (4000K LED)</span>
+          <span>
+            <i class="led-dot lit" id="led1"></i>
+            <i class="led-dot" id="led2"></i>
+            <i class="led-dot" id="led3"></i>
+          </span>
+        </div>
+        <div class="btn-grid-3">
+          <button class="btn active" id="btnCh1">Kênh 1</button>
+          <button class="btn" id="btnCh2">Kênh 2</button>
+          <button class="btn" id="btnCh3">Kênh 3</button>
+        </div>
+        <div class="ctrl-hint">Dời lên gờ ngón cái: đổi máy tính không cần lật chuột, dòng LED ghim an toàn ~5.1 mA qua R = 220 Ω.</div>
+      </div>
+    </section>
+
+    <!-- CENTER: ANIMATED CIRCUIT SVG -->
+    <section class="card" style="padding: 12px;">
+      <div class="card-title" style="padding: 0 4px;">
+        <span>Sơ Đồ Mạch Nguyên Lý Động (Bấm vào từng khối để xem giải thích)</span>
+        <span style="font-size:0.75rem; color:var(--blue)">● Dòng điện &amp; Tín hiệu thời gian thực</span>
+      </div>
+      <div class="stage-wrap">
+        <svg id="circuitSvg" viewBox="0 0 980 580">
+          <defs>
+            <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+              <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#131D31" stroke-width="1"/>
+            </pattern>
+            <filter id="glow"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <rect width="980" height="580" fill="url(#grid)" />
+
+          <!-- WIRES BASE -->
+          <!-- USB -> Charger -->
+          <path class="wire-base" d="M 190 95 L 250 95" />
+          <path id="wUsb" class="wire-active" stroke="#F59E0B" d="M 190 95 L 250 95" />
+          <!-- Charger -> LDO -->
+          <path class="wire-base" d="M 435 95 L 495 95" />
+          <path id="wBat" class="wire-active on" stroke="#F59E0B" d="M 435 95 L 495 95" />
+          <!-- LDO -> MCU (3.3V) -->
+          <path class="wire-base" d="M 590 155 L 590 245 L 490 245 L 490 265" />
+          <path id="wLdoMcu" class="wire-active on" stroke="#38BDF8" d="M 590 155 L 590 245 L 490 245 L 490 265" />
+          <!-- LDO -> Sensor (3.3V) -->
+          <path class="wire-base" d="M 685 95 L 745 95" />
+          <path id="wLdoSen" class="wire-active on" stroke="#38BDF8" d="M 685 95 L 745 95" />
+          <!-- Sensor -> MCU (SPI) -->
+          <path class="wire-base" d="M 845 155 L 845 210 L 560 210 L 560 265" />
+          <path id="wSpi" class="wire-active on" stroke="#A855F7" d="M 845 155 L 845 210 L 560 210 L 560 265" />
+          <!-- Switches -> MCU -->
+          <path class="wire-base" d="M 275 345 L 355 345" />
+          <path id="wSw" class="wire-active" stroke="#22C55E" d="M 275 345 L 355 345" />
+          <!-- Wheel -> MCU -->
+          <path class="wire-base" d="M 275 480 L 420 480 L 420 420" />
+          <path id="wWheel" class="wire-active" stroke="#10B981" d="M 275 480 L 420 480 L 420 420" />
+          <!-- MCU -> EasySwitch LEDs -->
+          <path class="wire-base" d="M 630 345 L 710 345" />
+          <path id="wLed" class="wire-active on" stroke="#FEF08A" d="M 630 345 L 710 345" />
+
+          <!-- BLOCK 1A: USB-C -->
+          <g class="block-node" data-info="usb" transform="translate(25,35)">
+            <rect width="165" height="120" rx="12" fill="#171F33" stroke="#F59E0B" stroke-width="2.2"/>
+            <rect width="165" height="30" rx="10" fill="#B45309"/>
+            <text x="12" y="20" fill="#FFF" font-size="12" font-weight="700">1A. CỔNG USB-C (5V)</text>
+            <text x="12" y="54" fill="#FDE68A" font-size="11" font-family="JetBrains Mono">V_BUS: 5.0 V</text>
+            <text x="12" y="74" fill="#CBD5E1" font-size="11">• Thay thế pin AA</text>
+            <text x="12" y="92" fill="#CBD5E1" font-size="11">• CC1/CC2 = 5.1 kΩ</text>
+            <text x="12" y="109" fill="#94A3B8" font-size="10.5">• Bảo vệ TVS chống sốc</text>
+          </g>
+
+          <!-- BLOCK 1B: CHARGER & LIPO -->
+          <g class="block-node" data-info="lipo" transform="translate(250,35)">
+            <rect width="185" height="120" rx="12" fill="#171F33" stroke="#EA580C" stroke-width="2.2"/>
+            <rect width="185" height="30" rx="10" fill="#C2410C"/>
+            <text x="12" y="20" fill="#FFF" font-size="12" font-weight="700">1B. IC SẠC &amp; PIN LI-PO</text>
+            <text id="svgBatTxt" x="12" y="54" fill="#FDBA74" font-size="11" font-family="JetBrains Mono">3.70 V | 84%</text>
+            <text x="12" y="74" fill="#CBD5E1" font-size="11">• Pin Li-Po 500 mAh</text>
+            <text x="12" y="92" fill="#CBD5E1" font-size="11">• Đặt thấp → hạ trọng tâm</text>
+            <text x="12" y="109" fill="#94A3B8" font-size="10.5">• Tự ngắt khi đầy 4.2V</text>
+          </g>
+
+          <!-- BLOCK 1C: LDO 3.3V -->
+          <g class="block-node" data-info="ldo" transform="translate(495,35)">
+            <rect width="190" height="120" rx="12" fill="#171F33" stroke="#38BDF8" stroke-width="2.2"/>
+            <rect width="190" height="30" rx="10" fill="#0369A1"/>
+            <text x="12" y="20" fill="#FFF" font-size="12" font-weight="700">1C. ỔN ÁP LDO 3.3V</text>
+            <text id="svgLdoTxt" x="12" y="54" fill="#7DD3FC" font-size="11" font-family="JetBrains Mono">OUT: 3.286 V (25mA)</text>
+            <text x="12" y="74" fill="#CBD5E1" font-size="11">• Tụ lọc 10 µF + 100 nF</text>
+            <text x="12" y="92" fill="#CBD5E1" font-size="11">• Nhiệt độ IC: 34.9°C</text>
+            <text x="12" y="109" fill="#94A3B8" font-size="10.5">• Cầu đo pin: 2.10V (21µA)</text>
+          </g>
+
+          <!-- BLOCK 3: OPTICAL SENSOR -->
+          <g class="block-node" data-info="sensor" transform="translate(745,35)">
+            <rect width="210" height="120" rx="12" fill="#171F33" stroke="#A855F7" stroke-width="2.2"/>
+            <rect width="210" height="30" rx="10" fill="#6D28D9"/>
+            <text x="12" y="20" fill="#FFF" font-size="12" font-weight="700">3. CẢM BIẾN QUANG 4000 DPI</text>
+            <text id="svgSenTxt" x="12" y="54" fill="#D8B4FE" font-size="11" font-family="JetBrains Mono">SPI: Đang quét (ACTIVE)</text>
+            <text x="12" y="74" fill="#CBD5E1" font-size="11">• Dùng nguồn 3.3V siêu sạch</text>
+            <text x="12" y="92" fill="#CBD5E1" font-size="11">• Gửi (Δx, Δy) về MCU</text>
+            <text x="12" y="109" fill="#94A3B8" font-size="10.5">• Hỗ trợ xoay trục cổ tay</text>
+          </g>
+
+          <!-- BLOCK 2: MCU BRAIN -->
+          <g class="block-node" data-info="mcu" transform="translate(355,265)">
+            <rect width="275" height="155" rx="14" fill="#14223D" stroke="#38BDF8" stroke-width="2.8"/>
+            <rect width="275" height="34" rx="12" fill="#1D4ED8"/>
+            <text x="14" y="22" fill="#FFF" font-size="13" font-weight="700">2. BỘ NÃO MCU — nRF52840</text>
+            <text id="svgMcuTxt" x="14" y="60" fill="#7DD3FC" font-size="11.5" font-family="JetBrains Mono">BLE 5.1 • Kênh 1 (Laptop)</text>
+            <text x="14" y="84" fill="#E2E8F0" font-size="11.5">• Xử lý tín hiệu phím &amp; con lăn</text>
+            <text x="14" y="104" fill="#E2E8F0" font-size="11.5">• Tính toán bù góc lệch cổ tay</text>
+            <text x="14" y="124" fill="#E2E8F0" font-size="11.5">• Quản lý ngủ tiết kiệm pin (2 mA)</text>
+            <text x="14" y="143" fill="#94A3B8" font-size="10.5">• Anten 2.4 GHz + Logi Bolt</text>
+          </g>
+
+          <!-- BLOCK 4A: LMB/RMB SWITCHES + RC DEBOUNCE -->
+          <g class="block-node" data-info="switches" transform="translate(25,275)">
+            <rect width="250" height="135" rx="12" fill="#171F33" stroke="#22C55E" stroke-width="2.2"/>
+            <rect width="250" height="30" rx="10" fill="#15803D"/>
+            <text x="12" y="20" fill="#FFF" font-size="12" font-weight="700">4A. PHÍM LMB/RMB + LỌC RC</text>
+            <text id="svgSwTxt" x="12" y="54" fill="#86EFAC" font-size="11" font-family="JetBrains Mono">Trạng thái: Nhả (3.30 V)</text>
+            <text x="12" y="75" fill="#CBD5E1" font-size="11">• Công tắc SilentTouch siêu êm</text>
+            <text x="12" y="95" fill="#CBD5E1" font-size="11">• Mạch lọc RC: 10 kΩ + 100 nF</text>
+            <text x="12" y="115" fill="#94A3B8" font-size="10.5">• Triệt tiêu lỗi double-click</text>
+          </g>
+
+          <!-- BLOCK 4B: 4-WAY SMARTWHEEL -->
+          <g class="block-node" data-info="wheel" transform="translate(25,430)">
+            <rect width="250" height="115" rx="12" fill="#171F33" stroke="#10B981" stroke-width="2.2"/>
+            <rect width="250" height="30" rx="10" fill="#047857"/>
+            <text x="12" y="20" fill="#FFF" font-size="12" font-weight="700">4B. CON LĂN 4 CHIỀU</text>
+            <text id="svgWhlTxt" x="12" y="54" fill="#6EE7B7" font-size="11" font-family="JetBrains Mono">Sẵn sàng (Cuộn / Nghiêng)</text>
+            <text x="12" y="75" fill="#CBD5E1" font-size="11">• Cuộn dọc: Encoder quang học</text>
+            <text x="12" y="95" fill="#CBD5E1" font-size="11">• Nghiêng Trái/Phải: 2 Micro-switch</text>
+          </g>
+
+          <!-- BLOCK 5: EASY-SWITCH 3 LED -->
+          <g class="block-node" data-info="easyswitch" transform="translate(710,275)">
+            <rect width="245" height="150" rx="12" fill="#171F33" stroke="#06B6D4" stroke-width="2.2"/>
+            <rect width="245" height="30" rx="10" fill="#0E7490"/>
+            <text x="12" y="20" fill="#FFF" font-size="12" font-weight="700">5. EASY-SWITCH 3 LED 4000K</text>
+            <text id="svgLedTxt" x="12" y="54" fill="#FEF08A" font-size="11" font-family="JetBrains Mono">Kênh 1 ON • I_LED = 5.1 mA</text>
+            <text x="12" y="74" fill="#CBD5E1" font-size="11">• Đặt trên gờ ngón cái (Gen 2)</text>
+            <text x="12" y="93" fill="#CBD5E1" font-size="11">• Điện trở hạn dòng R = 220 Ω</text>
+            <!-- 3 SVG LEDs -->
+            <circle id="svgL1" cx="55" cy="122" r="10" fill="#FEF08A" filter="url(#glow)"/>
+            <text x="51" y="126" fill="#0F172A" font-size="10" font-weight="800">1</text>
+            <circle id="svgL2" cx="120" cy="122" r="10" fill="#334155"/>
+            <text x="116" y="126" fill="#94A3B8" font-size="10" font-weight="800">2</text>
+            <circle id="svgL3" cx="185" cy="122" r="10" fill="#334155"/>
+            <text x="181" y="126" fill="#94A3B8" font-size="10" font-weight="800">3</text>
+          </g>
+
+          <!-- WIRE LABELS -->
+          <text x="200" y="84" fill="#F59E0B" font-size="10.5" font-family="JetBrains Mono">5V</text>
+          <text x="446" y="84" fill="#F59E0B" font-size="10.5" font-family="JetBrains Mono">3.7V</text>
+          <text x="695" y="84" fill="#38BDF8" font-size="10.5" font-family="JetBrains Mono">3.3V</text>
+          <text x="600" y="236" fill="#38BDF8" font-size="10.5" font-family="JetBrains Mono">3.3V + Đo Pin</text>
+          <text x="720" y="202" fill="#A855F7" font-size="10.5" font-family="JetBrains Mono">SPI (Δx, Δy)</text>
+          <text x="292" y="335" fill="#22C55E" font-size="10.5" font-family="JetBrains Mono">GPIO</text>
+          <text x="642" y="335" fill="#FEF08A" font-size="10.5" font-family="JetBrains Mono">220Ω</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- RIGHT: TELEMETRY, LIVE SCOPE & EXPLANATION -->
+    <section class="card">
+      <div class="card-title"><span>Thông Số &amp; Sóng Điện Trực Tiếp</span></div>
+
+      <div class="metrics-grid">
+        <div class="metric"><div class="m-lbl">Pin Li-Po (V_BAT)</div><div class="m-val" id="mBat" style="color:var(--orange)">3.70 V</div></div>
+        <div class="metric"><div class="m-lbl">Nguồn LDO (3.3V)</div><div class="m-val" id="mLdo" style="color:var(--blue)">3.286 V</div></div>
+        <div class="metric"><div class="m-lbl">Dòng tiêu thụ</div><div class="m-val" id="mCurr" style="color:var(--green)">25.0 mA</div></div>
+        <div class="metric"><div class="m-lbl">Nhiệt độ IC LDO</div><div class="m-val" id="mTemp" style="color:var(--warm)">34.9 °C</div></div>
+      </div>
+
+      <div class="scope-box">
+        <div style="display:flex; justify-content:space-between; font-size:0.74rem; color:var(--muted); margin-bottom:6px;">
+          <span id="scopeTitle">Dao động ký: Nguồn LDO 3.3V</span>
+          <span style="font-family:'JetBrains Mono',monospace; color:var(--blue)">LIVE</span>
+        </div>
+        <canvas id="scopeCanvas" width="320" height="155"></canvas>
+      </div>
+
+      <div class="explain-box" id="explainBox">
+        <h3>💡 Giải thích nhanh cho người mới</h3>
+        <p>Hãy bấm thử các nút bên trái (Cắm sạc USB-C, Nhấn LMB, Nghiêng con lăn 4 chiều, Đổi kênh Easy-Switch) hoặc bấm trực tiếp vào từng khối trên sơ đồ để xem cách dòng điện chạy bên trong chuột Logitech Lift Gen 2!</p>
+      </div>
+
+      <div>
+        <div class="card-title" style="margin-bottom:6px;"><span>Nhật ký tín hiệu mạch</span></div>
+        <div class="log-box" id="logBox"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      usb: false,
+      active: true,
+      channel: 1,
+      batV: 3.70,
+      batPct: 84,
+      scopeMode: 'power', // 'power' | 'debounce' | 'led'
+      autoDemo: false,
+      demoTimer: null
+    };
+
+    const INFO = {
+      usb: {
+        title: "⚡ 1A. Cổng Sạc USB-C (5V)",
+        text: "Thay thế hoàn toàn pin AA dùng 1 lần. Hai điện trở 5.1 kΩ (CC1/CC2) giúp củ sạc nhận diện chuẩn 5V an toàn, kết hợp đi-ốt TVS chống sốc tĩnh điện khi cắm cáp."
+      },
+      lipo: {
+        title: "🔋 1B. IC Sạc & Pin Li-Po 3.7V",
+        text: "IC sạc quản lý dòng nạp thông minh và tự ngắt ở 4.2V để chống chai pin. Pin Li-Po dẹt 500 mAh đặt sát đáy chuột giúp hạ trọng tâm, cầm đầm tay hơn hẳn bản Gen 1."
+      },
+      ldo: {
+        title: "🎛 1C. IC Ổn Áp LDO 3.3V & Đo Pin",
+        text: "Biến điện áp pin (3.5V–4.2V) thành nguồn 3.30V phẳng tuyệt đối cho chip & mắt đọc. Theo tính toán GemCAD SPICE, nhiệt độ IC chỉ 34.9°C (rất mát) và nhiễu < 0.3 mV."
+      },
+      sensor: {
+        title: "👁 3. Cảm Biến Quang Học 4000 DPI",
+        text: "Đọc chuyển động trên mặt bàn và gửi tọa độ (Δx, Δy) qua bus SPI về MCU. Ở Gen 2, MCU sẽ tự xoay lại trục tọa độ này theo góc lệch cổ tay cá nhân của người dùng."
+      },
+      mcu: {
+        title: "🧠 2. Bộ Não MCU Bluetooth (nRF52840)",
+        text: "Trung tâm xử lý mọi thao tác: nhận tín hiệu nút bấm, con lăn 4 chiều, xoay trục cảm biến, quản lý 3 kênh Easy-Switch và tự đưa chuột vào chế độ ngủ 2 mA khi không dùng."
+      },
+      switches: {
+        title: "🖱 4A. Phím SilentTouch & Mạch Lọc RC",
+        text: "Khi nhấn nút cơ, lá đồng bị nảy vài mili-giây. Mạch lọc RC (10 kΩ + 100 nF) làm mượt sóng điện, đảm bảo 1 lần nhấn chỉ ghi nhận đúng 1 click — triệt tiêu lỗi double-click."
+      },
+      wheel: {
+        title: "⚙ 4B. Con Lăn 4 Chiều (SmartWheel)",
+        text: "Cuộn dọc dùng mắt đọc quang học (Encoder) nên cực bền. Khi nghiêng sang Trái hoặc Phải, khung bập bênh sẽ gạt vào 1 trong 2 micro-switch phụ nằm hai bên."
+      },
+      easyswitch: {
+        title: "💡 5. Cụm Easy-Switch 3 Kênh & LED 4000K",
+        text: "Cải tiến Gen 2 dời từ mặt đáy lên gờ ngón cái để đổi thiết bị không cần lật chuột. Mỗi đèn LED nối qua điện trở 220 Ω giúp ghim dòng an toàn ở ~5.1 mA, sáng dịu và tiết kiệm pin."
+      }
+    };
+
+    const $ = id => document.getElementById(id);
+    function log(msg) {
+      const box = $('logBox');
+      const now = new Date().toTimeString().slice(0, 8);
+      const div = document.createElement('div');
+      div.className = 'log-entry';
+      div.innerHTML = `<span>[${now}]</span> ${msg}`;
+      box.prepend(div);
+      if (box.children.length > 20) box.lastChild.remove();
+    }
+
+    function setExplain(key) {
+      const d = INFO[key];
+      if (!d) return;
+      $('explainBox').innerHTML = `<h3>${d.title}</h3><p>${d.text}</p>`;
+    }
+
+    function flashWire(id, ms = 900) {
+      const el = $(id);
+      el.classList.add('on');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('on'), ms);
+    }
+
+    function updateUI() {
+      const cur = state.active ? 25.0 : 2.0;
+      const vLdo = state.active ? 3.286 : 3.299;
+      const temp = state.active ? 34.9 : 30.4;
+      $('mBat').textContent = state.batV.toFixed(2) + ' V';
+      $('mLdo').textContent = vLdo.toFixed(3) + ' V';
+      $('mCurr').textContent = cur.toFixed(1) + ' mA';
+      $('mTemp').textContent = temp.toFixed(1) + ' °C';
+
+      $('svgBatTxt').textContent = `${state.batV.toFixed(2)} V | ${state.batPct}%` + (state.usb ? ' ⚡' : '');
+      $('svgLdoTxt').textContent = `OUT: ${vLdo.toFixed(3)} V (${cur.toFixed(0)}mA)`;
+      $('svgSenTxt').textContent = state.active ? 'SPI: Đang quét (ACTIVE)' : 'SPI: Chế độ ngủ (SLEEP)';
+      const devNames = {1: 'Laptop', 2: 'PC Bàn', 3: 'Tablet'};
+      $('svgMcuTxt').textContent = `BLE 5.1 • Kênh ${state.channel} (${devNames[state.channel]})`;
+      $('svgLedTxt').textContent = `Kênh ${state.channel} ON • I_LED = 5.1 mA`;
+
+      $('wUsb').classList.toggle('on', state.usb);
+      $('wSpi').classList.toggle('on', state.active);
+      $('wLdoSen').classList.toggle('on', state.active);
+
+      $('btnUsb').classList.toggle('warn-active', state.usb);
+      $('btnUsb').textContent = state.usb ? '⚡ Đang sạc 5V' : '⚡ Cắm USB-C';
+      $('lblChgState').textContent = state.usb ? 'Đang sạc (500 mA)' : 'Rút cáp';
+      $('lblChgState').style.color = state.usb ? 'var(--orange)' : 'var(--muted)';
+
+      $('btnMode').classList.toggle('active', state.active);
+      $('btnMode').textContent = state.active ? '🟢 Hoạt động' : '🌙 Chế độ Ngủ';
+
+      for (let i = 1; i <= 3; i++) {
+        const on = (i === state.channel);
+        $(`btnCh${i}`).classList.toggle('active', on);
+        $(`led${i}`).classList.toggle('lit', on);
+        const c = $(`svgL${i}`);
+        c.setAttribute('fill', on ? '#FEF08A' : '#334155');
+        if (on) c.setAttribute('filter', 'url(#glow)');
+        else c.removeAttribute('filter');
+      }
+      drawScope();
+    }
+
+    // Live Canvas Oscilloscope
+    function drawScope() {
+      const cv = $('scopeCanvas');
+      const ctx = cv.getContext('2d');
+      const W = cv.width, H = cv.height;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#060A12';
+      ctx.fillRect(0, 0, W, H);
+
+      // Grid
+      ctx.strokeStyle = '#141E30';
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= W; x += 40) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+      for (let y = 0; y <= H; y += 30) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+
+      if (state.scopeMode === 'power') {
+        $('scopeTitle').textContent = 'Dao động ký: Nguồn LDO 3.3V (Pin 3.7V → 3.3V)';
+        // Bat line (orange dashed)
+        ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 2; ctx.setLineDash([5,4]);
+        ctx.beginPath(); ctx.moveTo(0, 32); ctx.lineTo(W, 32); ctx.stroke();
+        // LDO line (blue solid)
+        ctx.setLineDash([]); ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let x = 0; x <= W; x++) {
+          let y = 78;
+          if (state.active && x > 80 && x < 240) {
+            y = 83 + (x < 105 ? 4 * Math.exp(-(x-80)/8) : 0);
+          }
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.fillStyle = '#F59E0B'; ctx.font = '10px JetBrains Mono'; ctx.fillText('V_BAT 3.7V', 8, 24);
+        ctx.fillStyle = '#38BDF8'; ctx.fillText(state.active ? 'V_3V3: 3.286V (Sụt ~14mV)' : 'V_3V3: 3.299V (Ngủ 2mA)', 8, 102);
+      } else if (state.scopeMode === 'debounce') {
+        $('scopeTitle').textContent = 'Dao động ký: Chống dội RC (Đỏ: Thô | Xanh: Đã lọc)';
+        // Threshold 1.65V
+        ctx.strokeStyle = '#A855F7'; ctx.setLineDash([4,4]); ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(0, H/2); ctx.lineTo(W, H/2); ctx.stroke();
+        // Raw bounce (red)
+        ctx.strokeStyle = '#EF4444'; ctx.setLineDash([3,3]); ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        const rawPts = [[0,25],[50,25],[52,130],[60,130],[62,25],[70,25],[72,130],[80,130],[82,25],[90,25],[92,130],[230,130],[232,25],[W,25]];
+        rawPts.forEach((p, idx) => idx===0 ? ctx.moveTo(p[0],p[1]) : ctx.lineTo(p[0],p[1]));
+        ctx.stroke();
+        // Filtered RC (green)
+        ctx.setLineDash([]); ctx.strokeStyle = '#22C55E'; ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        let v = 25;
+        for (let x = 0; x <= W; x++) {
+          let target = 25;
+          if ((x>=50&&x<60)||(x>=70&&x<80)||(x>=90&&x<230)) target = 130;
+          v += (target - v) * 0.08;
+          if (x===0) ctx.moveTo(x, v); else ctx.lineTo(x, v);
+        }
+        ctx.stroke();
+        ctx.fillStyle = '#86EFAC'; ctx.font = '10px JetBrains Mono'; ctx.fillText('1 click chuẩn — 0 double-click!', 110, 146);
+      } else if (state.scopeMode === 'led') {
+        $('scopeTitle').textContent = `Dao động ký: Dòng LED Easy-Switch Kênh ${state.channel}`;
+        // GPIO 3.3V
+        ctx.strokeStyle = '#38BDF8'; ctx.setLineDash([4,4]); ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        [[0,132],[60,132],[66,68],[250,68],[256,132],[W,132]].forEach((p,i)=> i===0?ctx.moveTo(p[0],p[1]):ctx.lineTo(p[0],p[1]));
+        ctx.stroke();
+        // LED Current 5.1 mA
+        ctx.setLineDash([]); ctx.strokeStyle = '#FEF08A'; ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        [[0,132],[60,132],[66,34],[250,34],[256,132],[W,132]].forEach((p,i)=> i===0?ctx.moveTo(p[0],p[1]):ctx.lineTo(p[0],p[1]));
+        ctx.stroke();
+        ctx.fillStyle = '#FEF08A'; ctx.font = '10px JetBrains Mono'; ctx.fillText('I_LED = 5.1 mA (R = 220 Ω)', 78, 25);
+        ctx.fillStyle = '#38BDF8'; ctx.fillText('GPIO MCU = 3.3 V', 78, 84);
+      }
+    }
+
+    // Event bindings
+    $('btnUsb').onclick = () => {
+      state.usb = !state.usb;
+      state.batV = state.usb ? 4.05 : 3.70;
+      state.batPct = state.usb ? 92 : 84;
+      state.scopeMode = 'power';
+      setExplain(state.usb ? 'usb' : 'lipo');
+      log(state.usb ? 'Cắm sạc USB-C 5V → IC sạc nạp pin Li-Po (500 mA)' : 'Rút cáp USB-C → Chạy bằng pin Li-Po 3.7V');
+      updateUI();
+    };
+    $('btnMode').onclick = () => {
+      state.active = !state.active;
+      state.scopeMode = 'power';
+      setExplain('ldo');
+      log(state.active ? 'Chuột thức dậy (25 mA) → LDO giữ 3.286 V ổn định' : 'Chuột vào chế độ ngủ (2 mA) → Tiết kiệm pin tối đa');
+      updateUI();
+    };
+    function triggerClick(name) {
+      state.scopeMode = 'debounce';
+      flashWire('wSw', 1000);
+      $('svgSwTxt').textContent = `Đang nhấn ${name} → 0.00 V`;
+      setTimeout(() => { $('svgSwTxt').textContent = 'Trạng thái: Nhả (3.30 V)'; }, 900);
+      setExplain('switches');
+      log(`Nhấn ${name} → Mạch lọc RC (10kΩ/100nF) triệt tiêu nảy → 1 click`);
+      updateUI();
+    }
+    $('btnLmb').onclick = () => triggerClick('LMB (Chuột trái)');
+    $('btnRmb').onclick = () => triggerClick('RMB (Chuột phải)');
+
+    function triggerWheel(msg) {
+      state.scopeMode = 'debounce';
+      flashWire('wWheel', 900);
+      $('svgWhlTxt').textContent = msg;
+      setTimeout(() => { $('svgWhlTxt').textContent = 'Sẵn sàng (Cuộn / Nghiêng)'; }, 1000);
+      setExplain('wheel');
+      log(`Con lăn 4 chiều: ${msg}`);
+      updateUI();
+    }
+    $('btnScrollUp').onclick = () => triggerWheel('Encoder quang: Cuộn LÊN ▲');
+    $('btnScrollDn').onclick = () => triggerWheel('Encoder quang: Cuộn XUỐNG ▼');
+    $('btnTiltL').onclick = () => triggerWheel('Micro-switch Trái: Nghiêng ◀');
+    $('btnTiltR').onclick = () => triggerWheel('Micro-switch Phải: Nghiêng ▶');
+
+    [1, 2, 3].forEach(ch => {
+      $(`btnCh${ch}`).onclick = () => {
+        state.channel = ch;
+        state.scopeMode = 'led';
+        setExplain('easyswitch');
+        log(`Easy-Switch → Chuyển Kênh ${ch} (LED 4000K sáng ở 5.1 mA)`);
+        updateUI();
+      };
+    });
+
+    document.querySelectorAll('.block-node').forEach(g => {
+      g.onclick = () => setExplain(g.dataset.info);
+    });
+
+    $('btnReset').onclick = () => {
+      if (state.autoDemo) toggleDemo();
+      state.usb = false; state.active = true; state.channel = 1;
+      state.batV = 3.70; state.batPct = 84; state.scopeMode = 'power';
+      log('Đã đặt lại trạng thái mặc định.');
+      updateUI();
+    };
+
+    function toggleDemo() {
+      state.autoDemo = !state.autoDemo;
+      $('btnAutoDemo').textContent = state.autoDemo ? '⏹ Dừng Demo' : '▶ Chạy Demo Tự Động';
+      if (!state.autoDemo) { clearInterval(state.demoTimer); return; }
+      const steps = [
+        () => $('btnUsb').click(),
+        () => $('btnLmb').click(),
+        () => $('btnTiltR').click(),
+        () => $('btnCh2').click(),
+        () => $('btnCh3').click(),
+        () => $('btnMode').click(),
+        () => { $('btnMode').click(); $('btnUsb').click(); $('btnCh1').click(); }
+      ];
+      let idx = 0;
+      steps[0](); idx = 1;
+      state.demoTimer = setInterval(() => {
+        steps[idx % steps.length]();
+        idx++;
+      }, 2200);
+    }
+    $('btnAutoDemo').onclick = toggleDemo;
+
+    log('Khởi động mô phỏng mạch Logitech Lift Vertical Gen 2.');
+    updateUI();
+  </script>
+</body>
+</html>
